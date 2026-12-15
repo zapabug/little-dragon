@@ -44,12 +44,16 @@ export default function ActivityShell({ id, onExit }) {
   const [bubble, setBubble] = useState('')
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
+  // read the level through a ref: a level change after onDone must not re-run
+  // the round setup below (repeat greet, lost tweak, second LLM request)
+  const levelRef = useRef(level)
+  levelRef.current = level
 
   useEffect(() => {
     startedAt.current = Date.now()
     planRef.current = null
-    // scripted greet is instant and spoken first, so it never collides with
-    // the game's own audio prompt (which fires ~350ms later)
+    // scripted greet on the first round; the game's own prompt may cut it
+    // (speak() cancels), see BEH-14
     const sync = quickPlan({ locale, roundNo: round })
     if (sync.greet) {
       setBubble(sync.greet)
@@ -59,14 +63,14 @@ export default function ActivityShell({ id, onExit }) {
     }
     let alive = true
     if (companionWanted()) {
-      enrich({ game: id, locale, level }).then((en) => {
+      enrich({ game: id, locale, level: levelRef.current }).then((en) => {
         if (alive) planRef.current = en
       })
     }
     return () => {
       alive = false
     }
-  }, [round, id, locale, level])
+  }, [round, id, locale])
 
   const handleDone = useCallback(
     (ok, meta = {}) => {

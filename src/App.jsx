@@ -21,10 +21,14 @@ export default function App() {
   // keep a session open while playing
   useEffect(() => {
     if (!app.profile) return
-    document.documentElement.lang = locale
     ensureSession()
     restoreCompanion()
   }, [app.profile ? app.profile.createdAt : null])
+
+  // the page language follows the app's, also after a switch in the Parent Zone
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   // re-render when the session reaches its cap, so the wind-down overlay shows
   // on time; timers can stall while the page is hidden, so check on return too

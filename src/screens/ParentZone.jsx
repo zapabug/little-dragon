@@ -3,7 +3,7 @@ import { useApp, updateProfile, setPatch, resetAll } from '../lib/store.js'
 import { dict, LOCALES } from '../lib/i18n.js'
 import { SKILLS, masteryFor, bandOf } from '../lib/skills.js'
 import { buildSessionEvent } from '../lib/benchmark.js'
-import { detect, enableCompanion, disableCompanion } from '../lib/dragonBrain.js'
+import { detect, enableCompanion, disableCompanion, companionStatus, onCompanionChange } from '../lib/dragonBrain.js'
 import HoldButton from '../components/HoldButton.jsx'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
@@ -16,6 +16,9 @@ export default function ParentZone({ onExit }) {
   const [compStatus, setCompStatus] = useState(null)
   const [compMsg, setCompMsg] = useState('')
   const [compError, setCompError] = useState(false)
+  const [, setBrainTick] = useState(0)
+
+  useEffect(() => onCompanionChange(() => setBrainTick((x) => x + 1)), [])
 
   useEffect(() => {
     let alive = true
@@ -63,8 +66,15 @@ export default function ParentZone({ onExit }) {
     ? [...app.sessions, { ...app.openSession, end: Date.now() }].slice(-7).reverse()
     : [...app.sessions].slice(-7).reverse()
 
+  // with the companion on, say what the model is really doing (it may still be
+  // loading after a reload, or have failed to load)
+  const brainState = companionStatus()
   const compStatusText = app.companion.enabled
-    ? t.companionReady
+    ? brainState === 'ready'
+      ? t.companionReady
+      : brainState === 'error'
+        ? t.companionError
+        : t.companionLoading
     : compStatus
       ? compStatus.chrome === 'available'
         ? t.companionChrome
@@ -82,7 +92,7 @@ export default function ParentZone({ onExit }) {
       return
     }
     setCompError(false)
-    setCompMsg(t.companionLoading)
+    setCompMsg('')
     setPatch({ companion: { ...app.companion, enabled: true } })
     const res = await enableCompanion('auto', (m) => setCompMsg(m))
     if (res.ok) {

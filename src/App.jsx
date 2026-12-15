@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp, ensureSession, closeSession, extendSession, sessionCapAt, windDownDue } from './lib/store.js'
 import { dict } from './lib/i18n.js'
 import { speak, sfx } from './lib/audio.js'
+import { restoreCompanion } from './lib/dragonBrain.js'
 import Onboard from './screens/Onboard.jsx'
 import KidHome from './screens/KidHome.jsx'
 import ActivityPicker from './screens/ActivityPicker.jsx'
@@ -22,6 +23,7 @@ export default function App() {
     if (!app.profile) return
     document.documentElement.lang = locale
     ensureSession()
+    restoreCompanion()
   }, [app.profile ? app.profile.createdAt : null])
 
   // re-render when the session reaches its cap, so the wind-down overlay shows

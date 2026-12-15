@@ -24,8 +24,27 @@ const MODEL_CANDIDATES = [
 // mirror of CountFeed.LEVEL_RANGE — keep in sync
 const COUNT_RANGE = { 1: [1, 3], 2: [1, 5], 3: [2, 7], 4: [4, 10] }
 
-// runtime (never persisted): active provider + sessions
-const brain = { provider: null, locale: 'pt-PT', session: null, engine: null, modelId: null }
+// runtime (never persisted): active provider + sessions. status is what the
+// Parent Zone shows: off | loading | ready | error
+const brain = { provider: null, locale: 'pt-PT', session: null, engine: null, modelId: null, status: 'off' }
+const brainListeners = new Set()
+let pending = null // the enable call in flight, shared by concurrent callers
+
+function setStatus(status) {
+  brain.status = status
+  brainListeners.forEach((l) => l())
+}
+
+export function companionStatus() {
+  return brain.status
+}
+
+export function onCompanionChange(l) {
+  brainListeners.add(l)
+  return () => {
+    brainListeners.delete(l)
+  }
+}
 
 export function companionWanted() {
   const c = getState().companion
@@ -60,22 +79,48 @@ export async function detect() {
 
 export async function enableCompanion(preferred = 'auto', onProgress) {
   if (brain.provider) return { ok: true, provider: brain.provider }
+  if (!pending) {
+    pending = startCompanion(preferred, onProgress).finally(() => {
+      pending = null
+    })
+  }
+  return pending
+}
+
+async function startCompanion(preferred, onProgress) {
+  setStatus('loading')
   const det = await detect()
   let provider = preferred
   if (preferred === 'auto') {
     provider = det.chrome === 'available' ? 'chrome' : det.webgpu ? 'webllm' : null
   }
-  if (!provider || provider === 'scripted') return { ok: false, reason: 'unavailable' }
+  if (!provider || provider === 'scripted') {
+    setStatus('error')
+    return { ok: false, reason: 'unavailable' }
+  }
   brain.locale = getState().profile ? getState().profile.locale : 'pt-PT'
   try {
     if (provider === 'chrome') await enableChrome()
     else await enableWebLLM(onProgress)
     brain.provider = provider
+    // the parent may have switched it off while the model was loading
+    if (!companionWanted()) {
+      disableCompanion()
+      return { ok: false, reason: 'switched off' }
+    }
+    setStatus('ready')
     return { ok: true, provider }
   } catch (e) {
     brain.provider = null
+    setStatus('error')
     return { ok: false, reason: String((e && e.message) || e).slice(0, 90) }
   }
+}
+
+// The parent's "on" is saved, the model is not: after a reload, load it again.
+// A failure leaves the choice saved and shows as an error in the Parent Zone.
+export function restoreCompanion() {
+  if (companionWanted() && !brain.provider) enableCompanion('auto')
 }
 
 export function disableCompanion() {
@@ -92,6 +137,7 @@ export function disableCompanion() {
   brain.session = null
   brain.engine = null
   brain.provider = null
+  setStatus('off')
 }
 
 // engine.unload is async — fire and forget, sessions die with the page anyway
@@ -174,6 +220,22 @@ function withTimeout(promise, ms) {
   ])
 }
 
+// The companion speaks the app's current language: a language change applies
+// from the next request.
+async function useLocale(locale) {
+  if (brain.locale === locale) return
+  brain.locale = locale
+  if (brain.provider === 'chrome') {
+    try {
+      if (brain.session && brain.session.destroy) brain.session.destroy()
+    } catch {
+      /* ignore */
+    }
+    brain.session = null
+    await enableChrome()
+  }
+}
+
 async function askLLM(userMsg, timeoutMs = 2500) {
   try {
     if (brain.provider === 'chrome' && brain.session) {
@@ -245,6 +307,11 @@ export async function enrich({ game, locale, level }) {
     `Game: ${game}. Level: ${level}. ` +
     `Allowed tweak values: ${spec ? JSON.stringify(spec) : 'none for this game'}. ` +
     'Return the JSON now.'
+  try {
+    await useLocale(locale)
+  } catch {
+    return null
+  }
   const raw = await askLLM(user, 2500)
   const j = extractJson(raw)
   if (!j) return null

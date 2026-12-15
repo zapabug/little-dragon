@@ -146,11 +146,20 @@ export function setLevel(skill, lv) {
   setPatch({ levels: { ...state.levels, [skill]: clamped } })
 }
 
-// invisible difficulty staircase: 3 clean rounds -> step up, 2 rough ones -> ease off
+// invisible difficulty staircase (BEH-04): 3 clean rounds -> step up, 2 rough
+// ones -> ease off. Only this skill's latest rounds played at its current
+// level count, so the run starts over after every level change.
 export function adaptLevel(skill) {
-  const last = state.attempts.filter((a) => a.skill === skill).slice(-3)
-  if (last.length >= 3 && last.every((a) => a.ok)) setLevel(skill, levelFor(skill) + 1)
-  else if (last.length >= 2 && last.slice(-2).every((a) => !a.ok)) setLevel(skill, levelFor(skill) - 1)
+  const lv = levelFor(skill)
+  const run = [] // newest first
+  for (let i = state.attempts.length - 1; i >= 0 && run.length < 3; i--) {
+    const a = state.attempts[i]
+    if (a.skill !== skill) continue
+    if (a.level !== lv) break
+    run.push(a)
+  }
+  if (run.length >= 3 && run.every((a) => a.ok)) setLevel(skill, lv + 1)
+  else if (run.length >= 2 && run.slice(0, 2).every((a) => !a.ok)) setLevel(skill, lv - 1)
 }
 
 export function resetAll() {

@@ -14,7 +14,7 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 
 | ID | Rule |
 | --- | --- |
-| BEH-04 | Each skill has a level from 1 to 4. After 3 successes in a row on that skill, the level goes up 1; after 2 misses in a row, it goes down 1. |
+| BEH-04 | Each skill has a level from 1 to 4. After 3 successes in a row on that skill, the level goes up 1; after 2 misses in a row, it goes down 1. Only rounds played at the current level count, so the run starts over after every change. |
 | BEH-05 | Starting level by age band: 3 → 1, 4 → 2, 5 → 3. A missing age band counts as 4. |
 
 ## Mastery and readiness (Parent Zone only)

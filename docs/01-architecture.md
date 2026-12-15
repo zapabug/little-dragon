@@ -36,7 +36,7 @@ outside React with `getState()`. Every `setPatch` writes the whole state to `loc
 When storage fails, the app keeps running in memory.
 
 State shape: `profile { locale, ageBand, nickname, createdAt }`, `attempts[] { ts, skill, ok, ms, level, taps }`,
-`levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds }`,
+`levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds, capAt }`,
 `shareAnonymous`, `soundOn`, `companion { enabled, provider }`.
 
 On load, saved state is shallow-merged over the defaults. A new top-level key picks up its default; a new

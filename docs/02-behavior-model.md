@@ -30,7 +30,7 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 | ID | Rule |
 | --- | --- |
 | BEH-09 | A session opens when the app starts with a profile. A session left open for more than 3 hours is dropped. |
-| BEH-10 | At 15 minutes of open session, the home screen shows the sleepy-dragon overlay. "Sleep" closes the session. Holding "+5 minutes" for 1.8 s restarts the session clock. (OPEN: see planning.md on what "pauses for the day" should mean.) |
+| BEH-10 | At 15 minutes of open session the sleepy-dragon overlay covers every kid screen (home, picker, game) at that moment; an open game or picker closes under it. The Parent Zone is not covered. "Sleep" closes the session. Holding "+5 minutes" for 1.8 s gives 5 more minutes from the moment of the hold, in the same session (its start and rounds are kept), and play returns to the screen it left. (OPEN: see planning.md on what "pauses for the day" should mean.) |
 | BEH-11 | Kept history: the last 30 finished sessions and the last 500 attempts. |
 
 ## Voice and sound

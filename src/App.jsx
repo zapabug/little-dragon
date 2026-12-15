@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useApp, ensureSession, closeSession, extendSession, sessionMinutes } from './lib/store.js'
+import { useApp, ensureSession, closeSession, extendSession, sessionCapAt, windDownDue } from './lib/store.js'
 import { dict } from './lib/i18n.js'
 import { speak, sfx } from './lib/audio.js'
 import Onboard from './screens/Onboard.jsx'
@@ -10,8 +10,6 @@ import ParentZone from './screens/ParentZone.jsx'
 import Dragon from './components/Dragon.jsx'
 import HoldButton from './components/HoldButton.jsx'
 
-const WIND_DOWN_MIN = 15
-
 export default function App() {
   const app = useApp()
   const [screen, setScreen] = useState({ name: 'home' })
@@ -19,19 +17,34 @@ export default function App() {
   const locale = app.profile ? app.profile.locale : 'pt-PT'
   const t = dict(locale)
 
-  // keep a session open while playing, and re-render on a slow tick so the
-  // wind-down overlay appears exactly when the cap is reached
+  // keep a session open while playing
   useEffect(() => {
     if (!app.profile) return
     document.documentElement.lang = locale
     ensureSession()
-    const iv = setInterval(() => setTick((x) => x + 1), 15000)
-    return () => clearInterval(iv)
   }, [app.profile ? app.profile.createdAt : null])
+
+  // re-render when the session reaches its cap, so the wind-down overlay shows
+  // on time; timers can stall while the page is hidden, so check on return too
+  const capAt = app.openSession ? sessionCapAt() : null
+  useEffect(() => {
+    if (capAt == null) return
+    const rerender = () => setTick((x) => x + 1)
+    const id = setTimeout(rerender, Math.max(0, capAt - Date.now()))
+    document.addEventListener('visibilitychange', rerender)
+    return () => {
+      clearTimeout(id)
+      document.removeEventListener('visibilitychange', rerender)
+    }
+  }, [capAt])
 
   if (!app.profile) return <Onboard />
 
   if (screen.name === 'parent') return <ParentZone onExit={() => setScreen({ name: 'home' })} />
+
+  // MIS-06: at the cap play pauses on every kid screen. The game or picker
+  // unmounts under the overlay; after a parent's extension it opens again.
+  if (windDownDue()) return <WindDown t={t} onParent={() => setScreen({ name: 'parent' })} />
 
   if (screen.name === 'picker')
     return (
@@ -45,19 +58,23 @@ export default function App() {
   if (screen.name === 'activity')
     return <ActivityShell id={screen.id} onExit={() => setScreen({ name: 'home' })} />
 
-  const windDown = sessionMinutes() >= WIND_DOWN_MIN
+  return (
+    <KidHome
+      onParent={() => setScreen({ name: 'parent' })}
+      onPillar={(p) => {
+        sfx.tap()
+        speak(t.pillarAudio[p], locale)
+        setScreen({ name: 'picker', pillar: p })
+      }}
+    />
+  )
+}
 
+function WindDown({ t, onParent }) {
   return (
     <>
-      <KidHome
-        onParent={() => setScreen({ name: 'parent' })}
-        onPillar={(p) => {
-          sfx.tap()
-          speak(t.pillarAudio[p], locale)
-          setScreen({ name: 'picker', pillar: p })
-        }}
-      />
-      {windDown && <NapOverlay t={t} locale={locale} />}
+      <KidHome onParent={onParent} onPillar={() => {}} />
+      <NapOverlay t={t} />
     </>
   )
 }

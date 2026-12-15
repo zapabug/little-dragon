@@ -2,13 +2,19 @@ import { useSyncExternalStore } from 'react'
 
 const KEY = 'little-dragon-v1'
 
+// wind-down (MIS-06, BEH-10): play pauses after WIND_DOWN_MIN of open session;
+// a parent hold grants EXTEND_MIN more, counted from the moment of the hold
+export const WIND_DOWN_MIN = 15
+export const EXTEND_MIN = 5
+const MIN = 60 * 1000
+
 const DEFAULTS = {
   profile: null,      // { locale, ageBand, nickname, createdAt }
   attempts: [],       // { ts, skill, ok, ms, level, taps }  — capped, local only
   levels: {},         // skill -> adaptive difficulty 1..4
   stars: 0,           // kid-facing reward count
   sessions: [],       // finished { start, end, rounds }
-  openSession: null,  // { start, rounds }
+  openSession: null,  // { start, rounds, capAt }
   shareAnonymous: false, // benchmark consent — OFF by default, relay ships later
   soundOn: true,
   companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default
@@ -63,12 +69,17 @@ export function ensureSession() {
   if (state.openSession && Date.now() - state.openSession.start > 3 * 60 * 60 * 1000) {
     setPatch({ openSession: null })
   }
-  if (!state.openSession) setPatch({ openSession: { start: Date.now(), rounds: 0 } })
+  if (!state.openSession) setPatch({ openSession: newSession(0) })
+}
+
+function newSession(rounds) {
+  const start = Date.now()
+  return { start, rounds, capAt: start + WIND_DOWN_MIN * MIN }
 }
 
 export function bumpSessionRound() {
   if (!state.openSession) {
-    setPatch({ openSession: { start: Date.now(), rounds: 1 } })
+    setPatch({ openSession: newSession(1) })
     return
   }
   setPatch({ openSession: { ...state.openSession, rounds: state.openSession.rounds + 1 } })
@@ -76,16 +87,32 @@ export function bumpSessionRound() {
 
 export function closeSession() {
   if (!state.openSession) return
-  const finished = { ...state.openSession, end: Date.now() }
+  const { start, rounds } = state.openSession
+  const finished = { start, rounds, end: Date.now() }
   setPatch({ sessions: [...state.sessions.slice(-29), finished], openSession: null })
 }
 
+// keeps the open session (its start and rounds stay in the history) and moves
+// the cap to EXTEND_MIN from now
 export function extendSession() {
-  setPatch({ openSession: { start: Date.now(), rounds: 0 } })
+  if (!state.openSession) {
+    ensureSession()
+    return
+  }
+  setPatch({ openSession: { ...state.openSession, capAt: Date.now() + EXTEND_MIN * MIN } })
 }
 
-export function sessionMinutes() {
-  return state.openSession ? (Date.now() - state.openSession.start) / 60000 : 0
+// when the open session reaches its cap; sessions saved before capAt existed
+// get the default cap
+export function sessionCapAt() {
+  const s = state.openSession
+  if (!s) return null
+  return s.capAt ?? s.start + WIND_DOWN_MIN * MIN
+}
+
+export function windDownDue() {
+  const cap = sessionCapAt()
+  return cap != null && Date.now() >= cap
 }
 
 export function recordRound({ skill, ok, ms, level, taps }) {

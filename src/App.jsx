@@ -46,7 +46,7 @@ export default function App() {
 
   // MIS-06: at the cap play pauses on every kid screen. The game or picker
   // unmounts under the overlay; after a parent's extension it opens again.
-  if (windDownDue()) return <WindDown t={t} onParent={() => setScreen({ name: 'parent' })} />
+  if (windDownDue()) return <WindDown t={t} locale={locale} onParent={() => setScreen({ name: 'parent' })} />
 
   if (screen.name === 'picker')
     return (
@@ -72,16 +72,21 @@ export default function App() {
   )
 }
 
-function WindDown({ t, onParent }) {
+function WindDown({ t, locale, onParent }) {
   return (
     <>
       <KidHome onParent={onParent} onPillar={() => {}} />
-      <NapOverlay t={t} />
+      <NapOverlay t={t} locale={locale} />
     </>
   )
 }
 
-function NapOverlay({ t }) {
+function NapOverlay({ t, locale }) {
+  // MIS-02: kid-facing text is also spoken
+  useEffect(() => {
+    speak(t.napTime, locale)
+  }, [t, locale])
+
   return (
     <div className="nap-overlay">
       <div className="nap-card">

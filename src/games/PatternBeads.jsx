@@ -7,7 +7,7 @@ import { Icon } from '../components/Icons.jsx'
 function makeUnit(level) {
   const colors = sample(PATTERN_COLORS, level === 1 ? 2 : level === 2 ? 2 : level === 3 ? 3 : 4).map((c) => c.k)
   if (level === 2 && Math.random() < 0.5) {
-    // AABB or ABB variants
+    // AABB or AAB variants
     const a = colors[0]
     const b = colors[1]
     return Math.random() < 0.5 ? [a, a, b, b] : [a, a, b]

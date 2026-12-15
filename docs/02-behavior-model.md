@@ -7,7 +7,7 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 | ID | Rule |
 | --- | --- |
 | BEH-01 | A round succeeds (`ok`) only when the child got it right with no wrong tap. A wrong tap plays `tryAgain` and the round goes on; the child can always finish. |
-| BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }`, runs the level staircase (BEH-04), adds 1 star and bumps the session round count. The creative game adds 1 star only. |
+| BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }`, runs the level staircase (BEH-04), adds 1 star and bumps the session round count. The creative game records no attempt and has no level: it adds 1 star and bumps the session round count (its rounds count as play time in the session history). |
 | BEH-03 | After success the next round starts 1100 ms later, or 2000 ms later when the companion has a cheer to speak. |
 
 ## Adaptive difficulty

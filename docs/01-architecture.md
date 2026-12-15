@@ -61,7 +61,7 @@ in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if scored, an entry in `SKILLS`
 ## i18n
 
 `i18n.js` has two parallel dicts that must keep identical keys. Some values are functions (`countSentence`,
-`roundsLabel`) or arrays (`numbers`, `letters`, `dragonLines`). `dict()` falls back to pt-PT, which is also
+`roundsLabel`), arrays (`numbers`, `letters`) or an object of arrays (`dragonLines { greet, cheer }`). `dict()` falls back to pt-PT, which is also
 the default before onboarding. Word pools live in `content.js`: pt-PT words carry syllables, en-CA words
 are spelled letter by letter.
 
@@ -70,3 +70,5 @@ are spelled letter by letter.
 - `COUNT_RANGE` in `dragonBrain.js` must equal `LEVEL_RANGE` in `games/CountFeed.jsx`.
 - The game ↔ skill mapping exists in both `GAMES` and `SKILLS`.
 - `APP_VER` in `benchmark.js` must equal `version` in `package.json`.
+- The pillar list exists as `PILLARS` in both `skills.js` and `screens/KidHome.jsx` (the `skills.js` copy is
+  not read anywhere).

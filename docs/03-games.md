@@ -14,6 +14,7 @@ All numbers are INHERITED from v0.1.0. In every scored game `ok` means right wit
 
 ## Content pools (`src/lib/content.js`)
 
-- pt-PT words: 9, levels 1–4 (bola, lua, gato … banana, tomate). en-CA words: 8, levels 1–4 (cat, dog … fish, star).
+- pt-PT words: 9, levels 1–4 (bola, lua, gato … banana, tomate). "pipa" shows a barrel, its pt-PT meaning (kite
+  is pt-BR; "papagaio" for kite may come later at a higher level). en-CA words: 8, levels 1–4 (cat, dog … fish, star).
 - Countables: apple, star, fish, flower. Pattern colours: red, blue, yellow, green.
 - Odd-one-out categories: animals (5), sky (3), plants (4), ride (2; only used as the intruder).

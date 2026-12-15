@@ -7,7 +7,7 @@ export const PT_WORDS = [
   { w: 'gato', syl: ['ga', 'to'], icon: 'cat', level: 1 },
   { w: 'casa', syl: ['ca', 'sa'], icon: 'house', level: 2 },
   { w: 'sapo', syl: ['sa', 'po'], icon: 'frog', level: 2 },
-  { w: 'pipa', syl: ['pi', 'pa'], icon: 'kite', level: 2 },
+  { w: 'pipa', syl: ['pi', 'pa'], icon: 'barrel', level: 2 }, // pt-PT: a barrel (kite is pt-BR)
   { w: 'pato', syl: ['pa', 'to'], icon: 'duck', level: 3 },
   { w: 'banana', syl: ['ba', 'na', 'na'], icon: 'banana', level: 4 },
   { w: 'tomate', syl: ['to', 'ma', 'te'], icon: 'tomato', level: 4 },

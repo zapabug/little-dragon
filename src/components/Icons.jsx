@@ -173,6 +173,19 @@ const ART = {
       </g>,
       s,
     ),
+  barrel: (s) =>
+    svg(
+      <g>
+        <path d="M18 10 Q12 32 18 54 H46 Q52 32 46 10 Z" fill="#b9773a" stroke="#8d5a2b" strokeWidth="2" />
+        <path d="M26 10 Q23 32 26 54" stroke="#8d5a2b" strokeWidth="1.5" fill="none" opacity="0.6" />
+        <path d="M32 10 V54" stroke="#8d5a2b" strokeWidth="1.5" opacity="0.6" />
+        <path d="M38 10 Q41 32 38 54" stroke="#8d5a2b" strokeWidth="1.5" fill="none" opacity="0.6" />
+        <path d="M16.2 18 Q32 21.5 47.8 18" stroke="#5a6472" strokeWidth="3" fill="none" />
+        <path d="M16.2 46 Q32 49.5 47.8 46" stroke="#5a6472" strokeWidth="3" fill="none" />
+        <ellipse cx="32" cy="10" rx="14" ry="4" fill="#d39a5c" stroke="#8d5a2b" strokeWidth="2" />
+      </g>,
+      s,
+    ),
   apple: (s) =>
     svg(
       <g>

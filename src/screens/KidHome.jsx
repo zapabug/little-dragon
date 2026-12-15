@@ -1,0 +1,46 @@
+import { useApp } from '../lib/store.js'
+import { dict } from '../lib/i18n.js'
+import HoldButton from '../components/HoldButton.jsx'
+import Dragon from '../components/Dragon.jsx'
+import { Icon } from '../components/Icons.jsx'
+
+const PILLAR_STYLE = { reading: 'green', math: 'blue', thinking: 'purple', creative: 'yellow' }
+const PILLAR_ICON = { reading: 'book', math: 'blocks', thinking: 'puzzle', creative: 'kite' }
+const PILLARS = ['reading', 'math', 'thinking', 'creative']
+
+export default function KidHome({ onParent, onPillar }) {
+  const app = useApp()
+  const t = dict(app.profile.locale)
+
+  return (
+    <div className="kid-home">
+      <header className="kid-header">
+        <div className="kid-header-dragon">
+          <Dragon size={104} />
+        </div>
+        <div className="star-jar">
+          <Icon name="star" size={34} />
+          <span className="star-count">{app.stars}</span>
+        </div>
+        <div className="parent-corner">
+          <HoldButton onDone={onParent} duration={1500} title={t.parentZone}>
+            <Icon name="gear" size={30} />
+          </HoldButton>
+        </div>
+      </header>
+
+      <div className="pillar-grid">
+        {PILLARS.map((p) => (
+          <button
+            key={p}
+            className={`pillar-card ${PILLAR_STYLE[p]}`}
+            onClick={() => onPillar(p)}
+            aria-label={t.pillarNames[p]}
+          >
+            <Icon name={PILLAR_ICON[p]} size={76} />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

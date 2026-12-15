@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { speak, sfx } from '../lib/audio.js'
+import { wordsFor, pick, shuffle } from '../lib/content.js'
+import { Icon } from '../components/Icons.jsx'
+
+function makeRound(locale, level, override) {
+  // the dragon companion (if on) may nudge which word comes next — already
+  // validated against this pool by dragonBrain, double-checked here
+  const words = wordsFor(locale, level)
+  const word = words.find((x) => x.w === override?.word) || pick(words)
+  const seq = locale === 'pt-PT' ? word.syl : word.w.split('')
+  return { word, seq, chips: shuffle(seq) }
+}
+
+// Build the word: picture + spoken word, then tap the syllables (pt-PT) or
+// letters (en-CA) in order. Synthetic phonics for en, syllable method for pt.
+export default function WordBuilder({ locale, level, override, onDone }) {
+  const [round] = useState(() => makeRound(locale, level, override))
+  const [placed, setPlaced] = useState([])
+  const [wrongTaps, setWrongTaps] = useState(0)
+  const [done, setDone] = useState(false)
+  const [shakeChip, setShakeChip] = useState(null)
+
+  useEffect(() => {
+    const id = setTimeout(() => speak(round.word.w, locale), 350)
+    return () => clearTimeout(id)
+  }, [round, locale])
+
+  function tapChip(chip, idx) {
+    if (done || placed.includes(idx)) return
+    if (chip === round.seq[placed.length]) {
+      const next = [...placed, idx]
+      setPlaced(next)
+      speak(chip, locale)
+      if (next.length === round.seq.length) {
+        setDone(true)
+        const id = setTimeout(() => {
+          speak(round.word.w, locale)
+          onDone(wrongTaps === 0, { taps: wrongTaps + round.seq.length })
+        }, 650)
+        return () => clearTimeout(id)
+      }
+    } else {
+      sfx.tryAgain()
+      setWrongTaps((w) => w + 1)
+      setShakeChip(idx)
+      setTimeout(() => setShakeChip(null), 400)
+    }
+  }
+
+  return (
+    <div className="game">
+      <div className="word-head">
+        <span className="word-pic">
+          <Icon name={round.word.icon} size={130} />
+        </span>
+        <button className="round-btn" onClick={() => speak(round.word.w, locale)} aria-label="audio">
+          <Icon name="speaker" size={26} />
+        </button>
+      </div>
+      <div className="slots">
+        {round.seq.map((piece, i) => (
+          <span key={i} className={`slot ${i < placed.length ? 'filled' : ''}`}>
+            {i < placed.length ? piece : ''}
+          </span>
+        ))}
+      </div>
+      <div className="chips-row">
+        {round.chips.map((chip, i) => (
+          <button
+            key={`${chip}-${i}`}
+            className={`chip ${placed.includes(i) ? 'used' : ''} ${shakeChip === i ? 'shake' : ''}`}
+            onClick={() => tapChip(chip, i)}
+            disabled={placed.includes(i) || done}
+          >
+            {chip}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

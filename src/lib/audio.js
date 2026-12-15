@@ -1,0 +1,82 @@
+import { getState } from './store.js'
+
+// --- tiny synth for UI sounds (no audio assets needed) ---
+let ctx = null
+
+function audioCtx() {
+  if (typeof window === 'undefined') return null
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return null
+    ctx = new AC()
+  }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+  return ctx
+}
+
+function tone(freq, start, dur, type = 'sine', gain = 0.16) {
+  const ac = audioCtx()
+  if (!ac) return
+  try {
+    const osc = ac.createOscillator()
+    const g = ac.createGain()
+    osc.type = type
+    osc.frequency.value = freq
+    g.gain.setValueAtTime(0.0001, ac.currentTime + start)
+    g.gain.exponentialRampToValueAtTime(gain, ac.currentTime + start + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + start + dur)
+    osc.connect(g).connect(ac.destination)
+    osc.start(ac.currentTime + start)
+    osc.stop(ac.currentTime + start + dur + 0.05)
+  } catch {
+    /* ignore */
+  }
+}
+
+export const sfx = {
+  tap() {
+    if (getState().soundOn) tone(660, 0, 0.08, 'sine', 0.1)
+  },
+  good() {
+    if (!getState().soundOn) return
+    tone(523, 0, 0.12)
+    tone(659, 0.1, 0.12)
+    tone(784, 0.2, 0.22)
+  },
+  tryAgain() {
+    if (!getState().soundOn) return
+    tone(233, 0, 0.15, 'triangle', 0.12)
+    tone(196, 0.12, 0.2, 'triangle', 0.12)
+  },
+}
+
+// --- voice prompts via the browser's built-in speech engine ---
+// pt-PT and en-CA voices when the device has them; graceful no-op otherwise.
+function pickVoice(lang) {
+  try {
+    const voices = window.speechSynthesis.getVoices()
+    return (
+      voices.find((v) => v.lang.replace('_', '-') === lang) ||
+      voices.find((v) => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)))
+    )
+  } catch {
+    return null
+  }
+}
+
+export function speak(text, locale = 'pt-PT') {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  if (!getState().soundOn || !text) return
+  try {
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = locale
+    const v = pickVoice(locale)
+    if (v) u.voice = v
+    u.rate = 0.85
+    u.pitch = 1.05
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+  } catch {
+    /* no-op */
+  }
+}

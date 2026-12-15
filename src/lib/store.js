@@ -1,0 +1,137 @@
+import { useSyncExternalStore } from 'react'
+
+const KEY = 'little-dragon-v1'
+
+const DEFAULTS = {
+  profile: null,      // { locale, ageBand, nickname, createdAt }
+  attempts: [],       // { ts, skill, ok, ms, level, taps }  — capped, local only
+  levels: {},         // skill -> adaptive difficulty 1..4
+  stars: 0,           // kid-facing reward count
+  sessions: [],       // finished { start, end, rounds }
+  openSession: null,  // { start, rounds }
+  shareAnonymous: false, // benchmark consent — OFF by default, relay ships later
+  soundOn: true,
+  companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return { ...DEFAULTS }
+    return { ...DEFAULTS, ...JSON.parse(raw) }
+  } catch {
+    return { ...DEFAULTS }
+  }
+}
+
+let state = load()
+const listeners = new Set()
+
+function commit() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    /* storage unavailable — run in-memory */
+  }
+  listeners.forEach((l) => l())
+}
+
+export function getState() {
+  return state
+}
+
+export function setPatch(patch) {
+  state = { ...state, ...patch }
+  commit()
+}
+
+export function subscribe(l) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+export function useApp() {
+  return useSyncExternalStore(subscribe, getState)
+}
+
+export function updateProfile(patch) {
+  setPatch({ profile: { ...state.profile, ...patch } })
+}
+
+export function ensureSession() {
+  // discard sessions left open more than 3h ago (device was off / app unused)
+  if (state.openSession && Date.now() - state.openSession.start > 3 * 60 * 60 * 1000) {
+    setPatch({ openSession: null })
+  }
+  if (!state.openSession) setPatch({ openSession: { start: Date.now(), rounds: 0 } })
+}
+
+export function bumpSessionRound() {
+  if (!state.openSession) {
+    setPatch({ openSession: { start: Date.now(), rounds: 1 } })
+    return
+  }
+  setPatch({ openSession: { ...state.openSession, rounds: state.openSession.rounds + 1 } })
+}
+
+export function closeSession() {
+  if (!state.openSession) return
+  const finished = { ...state.openSession, end: Date.now() }
+  setPatch({ sessions: [...state.sessions.slice(-29), finished], openSession: null })
+}
+
+export function extendSession() {
+  setPatch({ openSession: { start: Date.now(), rounds: 0 } })
+}
+
+export function sessionMinutes() {
+  return state.openSession ? (Date.now() - state.openSession.start) / 60000 : 0
+}
+
+export function recordRound({ skill, ok, ms, level, taps }) {
+  const attempt = {
+    ts: Date.now(),
+    skill,
+    ok: !!ok,
+    ms: Math.round(ms || 0),
+    level: level ?? null,
+    taps: taps ?? null,
+  }
+  const attempts = [...state.attempts.slice(-499), attempt]
+  setPatch({ attempts, stars: state.stars + 1 })
+}
+
+export function addStarOnly() {
+  setPatch({ stars: state.stars + 1 })
+}
+
+const STARTING_LEVEL = { 3: 1, 4: 2, 5: 3 }
+
+export function levelFor(skill) {
+  const saved = state.levels[skill]
+  if (saved) return saved
+  const age = state.profile ? state.profile.ageBand : '4'
+  return STARTING_LEVEL[age] ?? 2
+}
+
+export function setLevel(skill, lv) {
+  const clamped = Math.max(1, Math.min(4, lv))
+  setPatch({ levels: { ...state.levels, [skill]: clamped } })
+}
+
+// invisible difficulty staircase: 3 clean rounds -> step up, 2 rough ones -> ease off
+export function adaptLevel(skill) {
+  const last = state.attempts.filter((a) => a.skill === skill).slice(-3)
+  if (last.length >= 3 && last.every((a) => a.ok)) setLevel(skill, levelFor(skill) + 1)
+  else if (last.length >= 2 && last.slice(-2).every((a) => !a.ok)) setLevel(skill, levelFor(skill) - 1)
+}
+
+export function resetAll() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* ignore */
+  }
+  state = { ...DEFAULTS }
+  commit()
+}

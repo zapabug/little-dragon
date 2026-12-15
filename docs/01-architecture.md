@@ -1,0 +1,70 @@
+# 01 — Architecture
+
+## Stack
+
+- Vite 5 + React 18 (JS/JSX, no TypeScript). `react` and `react-dom` are the only runtime dependencies.
+- The output is a static bundle (`dist/`). `vite.config.js` sets `base: './'` so it works from any subpath.
+- No backend. State lives in `localStorage`.
+
+## Module layout
+
+| Path | Role |
+| --- | --- |
+| `src/App.jsx` | Screen switching and the wind-down overlay |
+| `src/lib/store.js` | State, persistence, sessions, adaptive levels |
+| `src/lib/games.js` | Game registry: id → pillar, skill, picker icon |
+| `src/lib/skills.js` | Skill map, mastery, bands |
+| `src/lib/content.js` | Word, item, colour and category pools; random helpers |
+| `src/lib/i18n.js` | pt-PT and en-CA dictionaries (parent UI text and spoken prompts) |
+| `src/lib/audio.js` | WebAudio UI sounds and `speak()` via `speechSynthesis` |
+| `src/lib/dragonBrain.js` | Optional on-device LLM companion (docs/05) |
+| `src/lib/benchmark.js` | Draft anonymous benchmark schema (docs/06) |
+| `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
+| `src/games/` | The 7 mini-games (docs/03) |
+| `src/components/` | Dragon mascot, `Icons.jsx` (all SVG art), Confetti, HoldButton |
+| `src/styles.css` | The single global stylesheet; design tokens in `:root` |
+
+## Navigation
+
+There is no router. `App.jsx` keeps a `screen` object: `home` | `picker` (with a pillar) | `activity`
+(with a game id) | `parent`. With no `profile` in state, it shows `Onboard`.
+
+## State
+
+`store.js` holds one module-level state object, read in React with `useApp()` (`useSyncExternalStore`) and
+outside React with `getState()`. Every `setPatch` writes the whole state to `localStorage['little-dragon-v1']`.
+When storage fails, the app keeps running in memory.
+
+State shape: `profile { locale, ageBand, nickname, createdAt }`, `attempts[] { ts, skill, ok, ms, level, taps }`,
+`levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds }`,
+`shareAnonymous`, `soundOn`, `companion { enabled, provider }`.
+
+On load, saved state is shallow-merged over the defaults. A new top-level key picks up its default; a new
+field inside `profile` or `companion` does not.
+
+## The round loop and the game contract
+
+`ActivityShell` wraps every game and owns everything except the game's own logic:
+
+- It renders `<Game key={round} locale t level override onDone />`. Each round is a fresh mount, and the
+  game builds its round once with `useState(() => makeRound(...))`.
+- The game calls `onDone(ok, { taps })` exactly once. The shell records the attempt, adapts the level,
+  adds a star, celebrates and starts the next round (docs/02). Games never touch the store.
+- `override` is the companion's validated tweak for this round, or `null` (docs/05).
+
+Adding a game takes five changes: the component in `src/games/`, an entry in `GAMES` (`games.js`), an entry
+in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if scored, an entry in `SKILLS` (`skills.js`) plus a
+`skillNames` label in both dicts in `i18n.js`. Any new art goes into the `ART` map in `Icons.jsx`.
+
+## i18n
+
+`i18n.js` has two parallel dicts that must keep identical keys. Some values are functions (`countSentence`,
+`roundsLabel`) or arrays (`numbers`, `letters`, `dragonLines`). `dict()` falls back to pt-PT, which is also
+the default before onboarding. Word pools live in `content.js`: pt-PT words carry syllables, en-CA words
+are spelled letter by letter.
+
+## Data kept in two places (keep in sync)
+
+- `COUNT_RANGE` in `dragonBrain.js` must equal `LEVEL_RANGE` in `games/CountFeed.jsx`.
+- The game ↔ skill mapping exists in both `GAMES` and `SKILLS`.
+- `APP_VER` in `benchmark.js` must equal `version` in `package.json`.

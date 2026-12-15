@@ -1,4 +1,9 @@
-node_modules
-dist
+node_modules/
+dist/
+build/
+target/
+.env
+.env.*
+.keys
 *.local
 .DS_Store

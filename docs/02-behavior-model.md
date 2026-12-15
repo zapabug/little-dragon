@@ -1,0 +1,42 @@
+# 02 — Behavior model
+
+All numbers below are INHERITED from v0.1.0 (see docs/00).
+
+## Round loop
+
+| ID | Rule |
+| --- | --- |
+| BEH-01 | A round succeeds (`ok`) only when the child got it right with no wrong tap. A wrong tap plays `tryAgain` and the round goes on; the child can always finish. |
+| BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }`, runs the level staircase (BEH-04), adds 1 star and bumps the session round count. The creative game adds 1 star only. |
+| BEH-03 | After success the next round starts 1100 ms later, or 2000 ms later when the companion has a cheer to speak. |
+
+## Adaptive difficulty
+
+| ID | Rule |
+| --- | --- |
+| BEH-04 | Each skill has a level from 1 to 4. After 3 successes in a row on that skill, the level goes up 1; after 2 misses in a row, it goes down 1. |
+| BEH-05 | Starting level by age band: 3 → 1, 4 → 2, 5 → 3. A missing age band counts as 4. |
+
+## Mastery and readiness (Parent Zone only)
+
+| ID | Rule |
+| --- | --- |
+| BEH-06 | Mastery of a skill is its success rate over its last 8 attempts; never played = no value. |
+| BEH-07 | Bands: ≥ 0.8 Secure, ≥ 0.5 Growing, otherwise Building. |
+| BEH-08 | The overall readiness line is the mean mastery of the played skills. It appears only once there are at least 3 attempts in total. |
+
+## Sessions and wind-down
+
+| ID | Rule |
+| --- | --- |
+| BEH-09 | A session opens when the app starts with a profile. A session left open for more than 3 hours is dropped. |
+| BEH-10 | At 15 minutes of open session, the home screen shows the sleepy-dragon overlay. "Sleep" closes the session. Holding "+5 minutes" for 1.8 s restarts the session clock. (OPEN: see planning.md on what "pauses for the day" should mean.) |
+| BEH-11 | Kept history: the last 30 finished sessions and the last 500 attempts. |
+
+## Voice and sound
+
+| ID | Rule |
+| --- | --- |
+| BEH-12 | `speak()` uses `speechSynthesis` at rate 0.85 and pitch 1.05. It picks a voice for the exact locale, falling back to the same language. It cancels anything already being said. |
+| BEH-13 | UI sounds (tap, good, tryAgain) are synthesized with WebAudio. Sound off mutes both sounds and voice. |
+| BEH-14 | On the first round of a game the dragon greets with a scripted line; each game then speaks its own prompt. |

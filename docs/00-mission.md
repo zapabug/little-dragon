@@ -1,0 +1,28 @@
+# 00 — Mission
+
+> **Baseline note (2026-12-15).** This spec was written from the code and README of v0.1.0 as it was
+> received from another author. Every mechanic and number in `docs/` is **INHERITED**: it stands until a
+> device test says otherwise. From here on, changes go into these docs first, and the code follows.
+
+## What
+
+Little Dragon / Dragãozinho is a learning-through-play web app for preschoolers (ages 3–5), in
+European Portuguese (pt-PT) and Canadian English (en-CA). There are three scored pillars (Reading, Math,
+Thinking Skills) and one unscored creative game. A dragon mascot hosts everything.
+
+## Who
+
+- **The child** plays. They see a dragon, games and stars, and never see a test.
+- **The parent** sets things up and reads progress in the Parent Zone, behind a gate.
+
+## Guiding principles
+
+| ID | Principle |
+| --- | --- |
+| MIS-01 | The child never sees a number: no scores, no timers, no fail states. A wrong tap gets a soft sound and the child tries again. (OPEN: the star counter on the home screen shows a number; see planning.md.) |
+| MIS-02 | Wordless kid UI. Every kid-facing prompt is spoken by the device's speech engine and illustrated with inline SVG. The app ships no image or audio files. |
+| MIS-03 | Stealth assessment. Difficulty adapts invisibly per skill. Nothing looks like a quiz, a test page or an IQ test. |
+| MIS-04 | Local only. Mastery is computed on the device from play. No accounts, no analytics, no network calls at runtime, except the opt-in companion model download (docs/05). |
+| MIS-05 | Parent-facing language is warm. Progress shows as bands (Building / Growing / Secure), never as ranks or "below average". |
+| MIS-06 | Play time is capped. After 15 minutes the dragon gets sleepy and play pauses; a parent can grant 5 more minutes. |
+| MIS-07 | The parent area is toddler-proof: you enter by press-and-hold, not by tapping. |

@@ -1,14 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Press-and-hold button: the kid-proof parent gate. Shows a fill bar while
-// held; fires onDone only when the full duration elapses.
+// held; fires onDone only when the full duration elapses. The frame id lives
+// in a ref, not in state, so a release always cancels the frame that is
+// really pending, even when it lands before React re-renders.
 export default function HoldButton({ onDone, duration = 1600, className = '', children, title }) {
   const [progress, setProgress] = useState(0)
-  const [rafId, setRafId] = useState(null)
+  const rafRef = useRef(null)
+
+  function stop() {
+    if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+    rafRef.current = null
+  }
 
   function cancel() {
-    if (rafId != null) cancelAnimationFrame(rafId)
-    setRafId(null)
+    stop()
     setProgress(0)
   }
 
@@ -16,19 +22,19 @@ export default function HoldButton({ onDone, duration = 1600, className = '', ch
     const p = Math.min(1, (performance.now() - from) / duration)
     setProgress(p)
     if (p >= 1) {
-      setRafId(null)
+      rafRef.current = null
       onDone()
     } else {
-      setRafId(requestAnimationFrame(() => tick(from)))
+      rafRef.current = requestAnimationFrame(() => tick(from))
     }
   }
 
   function begin() {
-    if (rafId != null) return
-    setRafId(requestAnimationFrame(() => tick(performance.now())))
+    if (rafRef.current != null) return
+    rafRef.current = requestAnimationFrame(() => tick(performance.now()))
   }
 
-  useEffect(() => cancel, []) // stop the animation on unmount
+  useEffect(() => stop, []) // stop the animation on unmount
 
   return (
     <button

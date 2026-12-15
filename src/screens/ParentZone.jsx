@@ -249,6 +249,7 @@ export default function ParentZone({ onExit }) {
               setConfirmReset(true)
             } else {
               resetAll()
+              onExit() // after onboarding, land on the home screen, not the gate
             }
           }}
         >

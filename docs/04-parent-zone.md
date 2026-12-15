@@ -22,4 +22,4 @@
 | PAR-06 | Dragon companion toggle with a status line (docs/05). Off: what this device can run. On: the model's real state (loading, ready, or could not activate). |
 | PAR-07 | Settings: language, age band, nickname (optional, max 20 characters, local only), sound on/off. |
 | PAR-08 | Anonymous sharing toggle (off by default). When on, it previews the tags that would be sent. Nothing is sent (docs/06). |
-| PAR-09 | Reset all data: the first tap arms it, the second tap wipes the storage key and returns to onboarding. |
+| PAR-09 | Reset all data: the first tap arms it, the second tap erases everything saved (the storage key is written back with the defaults) and returns to onboarding. After onboarding the app opens on the home screen. |

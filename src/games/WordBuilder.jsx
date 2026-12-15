@@ -28,12 +28,19 @@ export default function WordBuilder({ locale, level, override, onDone }) {
     return () => clearTimeout(id)
   }, [round, locale])
 
+  // GAM-02: a child who cannot read yet hears every piece, on a tap (right or
+  // wrong) and on mouse or pen hover
+  function hoverChip(e, chip) {
+    if (done || e.pointerType === 'touch') return
+    speak(chip, locale)
+  }
+
   function tapChip(chip, idx) {
     if (done || placed.includes(idx)) return
+    speak(chip, locale)
     if (chip === round.seq[placed.length]) {
       const next = [...placed, idx]
       setPlaced(next)
-      speak(chip, locale)
       if (next.length === round.seq.length) {
         setDone(true)
         later(() => {
@@ -72,6 +79,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
             key={`${chip}-${i}`}
             className={`chip ${placed.includes(i) ? 'used' : ''} ${shakeChip === i ? 'shake' : ''}`}
             onClick={() => tapChip(chip, i)}
+            onPointerEnter={(e) => hoverChip(e, chip)}
             disabled={placed.includes(i) || done}
           >
             {chip}

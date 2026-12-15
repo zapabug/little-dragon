@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { PATTERN_COLORS, sample, shuffle } from '../lib/content.js'
+import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
 function makeUnit(level) {
@@ -30,6 +31,7 @@ export default function PatternBeads({ locale, t, level, onDone }) {
   const [wrong, setWrong] = useState(0)
   const [placed, setPlaced] = useState(false)
   const [shakeOpt, setShakeOpt] = useState(null)
+  const later = useTimeout()
 
   useEffect(() => {
     const id = setTimeout(() => speak(t.patternPrompt, locale), 350)
@@ -40,7 +42,7 @@ export default function PatternBeads({ locale, t, level, onDone }) {
     if (placed) return
     if (colorKey === round.answer) {
       setPlaced(true)
-      setTimeout(() => onDone(wrong === 0, { taps: wrong + 1 }), 550)
+      later(() => onDone(wrong === 0, { taps: wrong + 1 }), 550)
     } else {
       sfx.tryAgain()
       setWrong((w) => w + 1)

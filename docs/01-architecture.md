@@ -19,6 +19,7 @@
 | `src/lib/audio.js` | WebAudio UI sounds and `speak()` via `speechSynthesis` |
 | `src/lib/dragonBrain.js` | Optional on-device LLM companion (docs/05) |
 | `src/lib/benchmark.js` | Draft anonymous benchmark schema (docs/06) |
+| `src/lib/useTimeout.js` | `useTimeout()`: handler timers cleared on unmount (game completion, next round) |
 | `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
 | `src/games/` | The 7 mini-games (docs/03) |
 | `src/components/` | Dragon mascot, `Icons.jsx` (all SVG art), Confetti, HoldButton |
@@ -48,7 +49,8 @@ field inside `profile` or `companion` does not.
 
 - It renders `<Game key={round} locale t level override onDone />`. Each round is a fresh mount, and the
   game builds its round once with `useState(() => makeRound(...))`.
-- The game calls `onDone(ok, { taps })` exactly once. The shell records the attempt, adapts the level,
+- The game calls `onDone(ok, { taps })` exactly once, and never after it unmounts: a delayed `onDone` goes
+  through `useTimeout()`. The shell records the attempt, adapts the level,
   adds a star, celebrates and starts the next round (docs/02). Games never touch the store.
 - `override` is the companion's validated tweak for this round, or `null` (docs/05).
 

@@ -4,6 +4,7 @@ import { dict } from '../lib/i18n.js'
 import { sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
 import { quickPlan, enrich, companionWanted } from '../lib/dragonBrain.js'
+import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
 import Confetti from '../components/Confetti.jsx'
@@ -44,6 +45,7 @@ export default function ActivityShell({ id, onExit }) {
   const [bubble, setBubble] = useState('')
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
+  const later = useTimeout()
   // read the level through a ref: a level change after onDone must not re-run
   // the round setup below (repeat greet, lost tweak, second LLM request)
   const levelRef = useRef(level)
@@ -95,11 +97,11 @@ export default function ActivityShell({ id, onExit }) {
         speak(en.cheer, locale)
       }
       setCelebrate((c) => c + 1)
-      setTimeout(() => {
+      later(() => {
         setRound((r) => r + 1)
       }, en && en.cheer ? 2000 : 1100)
     },
-    [skill, locale],
+    [skill, locale, later],
   )
 
   const override = planRef.current ? planRef.current.tweak : null

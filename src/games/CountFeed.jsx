@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { COUNTABLES, pick, randInt } from '../lib/content.js'
+import { useTimeout } from '../lib/useTimeout.js'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
 
@@ -26,6 +27,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   const [over, setOver] = useState(0)
   const [done, setDone] = useState(false)
   const [shake, setShake] = useState(false)
+  const later = useTimeout()
 
   useEffect(() => {
     const id = setTimeout(() => speak(t.countSentence(t.numbers[round.n], t.itemWords[round.item][1]), locale), 400)
@@ -40,7 +42,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
       speak(t.numbers[next], locale)
       if (next === round.n) {
         setDone(true)
-        setTimeout(() => onDone(over === 0, { taps: next + over }), 1000)
+        later(() => onDone(over === 0, { taps: next + over }), 1000)
       }
     } else {
       sfx.tryAgain()

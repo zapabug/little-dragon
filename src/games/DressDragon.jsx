@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { WEATHERS, pick, shuffle } from '../lib/content.js'
+import { useTimeout } from '../lib/useTimeout.js'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
 
@@ -12,6 +13,7 @@ export default function DressDragon({ locale, t, onDone }) {
   const [round] = useState(() => ({ weather: pick(WEATHERS), options: shuffle(GEARS) }))
   const [worn, setWorn] = useState(null)
   const [done, setDone] = useState(false)
+  const later = useTimeout()
 
   useEffect(() => {
     const id = setTimeout(() => speak(t.weatherPhrase[round.weather.k], locale), 350)
@@ -24,7 +26,7 @@ export default function DressDragon({ locale, t, onDone }) {
       setWorn(gear)
       setDone(true)
       speak(t.dressGood, locale)
-      setTimeout(() => onDone(true, {}), 1000)
+      later(() => onDone(true, {}), 1000)
     } else {
       sfx.tryAgain()
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { wordsFor, pick, shuffle } from '../lib/content.js'
+import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
 function makeRound(locale, level, override) {
@@ -20,6 +21,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
   const [wrongTaps, setWrongTaps] = useState(0)
   const [done, setDone] = useState(false)
   const [shakeChip, setShakeChip] = useState(null)
+  const later = useTimeout()
 
   useEffect(() => {
     const id = setTimeout(() => speak(round.word.w, locale), 350)
@@ -34,11 +36,10 @@ export default function WordBuilder({ locale, level, override, onDone }) {
       speak(chip, locale)
       if (next.length === round.seq.length) {
         setDone(true)
-        const id = setTimeout(() => {
+        later(() => {
           speak(round.word.w, locale)
           onDone(wrongTaps === 0, { taps: wrongTaps + round.seq.length })
         }, 650)
-        return () => clearTimeout(id)
       }
     } else {
       sfx.tryAgain()

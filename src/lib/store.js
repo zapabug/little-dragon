@@ -17,7 +17,8 @@ const DEFAULTS = {
   openSession: null,  // { start, rounds, capAt }
   shareAnonymous: false, // benchmark consent — OFF by default, relay ships later
   soundOn: true,
-  companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default
+  companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default; provider is
+  // not read yet, kept for the planned local-LLM challenges feat (feat-skill-check.md)
 }
 
 function load() {

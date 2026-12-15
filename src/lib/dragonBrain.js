@@ -51,6 +51,9 @@ export function companionWanted() {
   return !!(c && c.enabled)
 }
 
+// Unused today, kept on purpose: seeds of the planned local-LLM challenges
+// feat (feat-skill-check.md, "Related, later"), with brain.modelId and the
+// `preferred` provider choice of enableCompanion.
 export function activeProvider() {
   return brain.provider
 }

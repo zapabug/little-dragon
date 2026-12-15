@@ -261,12 +261,13 @@ async function askLLM(userMsg, timeoutMs = 2500) {
   return null
 }
 
-function extractJson(text) {
+// CMP-04: the reply must be the JSON object alone (surrounding whitespace is
+// fine); prose, code fences or arrays around it count as no reply
+function parseReply(text) {
   if (typeof text !== 'string') return null
-  const m = text.match(/\{[\s\S]*\}/)
-  if (!m) return null
   try {
-    return JSON.parse(m[0])
+    const j = JSON.parse(text.trim())
+    return j && typeof j === 'object' && !Array.isArray(j) ? j : null
   } catch {
     return null
   }
@@ -313,7 +314,7 @@ export async function enrich({ game, locale, level }) {
     return null
   }
   const raw = await askLLM(user, 2500)
-  const j = extractJson(raw)
+  const j = parseReply(raw)
   if (!j) return null
   return {
     cheer: sanitizeLine(j.cheer, 50),

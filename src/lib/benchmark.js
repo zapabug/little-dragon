@@ -15,6 +15,9 @@ import { getState } from './store.js'
 
 export const APP_VER = '0.1.0'
 export const BENCHMARK_KIND = 3123
+// The one place the benchmark relay URL goes. None is configured: publishing
+// waits for HARD FLAG HF-01, so this stays null until it is decided.
+export const BENCHMARK_RELAY = null
 
 export function buildSessionEvent(rounds) {
   const { profile, shareAnonymous } = getState()
@@ -34,8 +37,8 @@ export function buildSessionEvent(rounds) {
   }
 }
 
-// Consent gate: nothing is ever published unless the parent explicitly turned
-// sharing on AND a relay is configured (future milestone).
+// Consent gate (BEN-01): nothing is ever published unless the parent
+// explicitly turned sharing on AND a relay is configured.
 export function canPublish() {
-  return getState().shareAnonymous
+  return getState().shareAnonymous === true && typeof BENCHMARK_RELAY === 'string' && BENCHMARK_RELAY.length > 0
 }

@@ -15,4 +15,4 @@ Building this is blocked on HARD FLAG HF-01 in planning.md (keys, children's dat
 
 | ID | Rule |
 | --- | --- |
-| BEN-01 | Sharing is off by default. Nothing may be published unless a parent turned it on **and** a relay is configured. |
+| BEN-01 | Sharing is off by default. Nothing may be published unless a parent turned it on **and** a relay is configured. `canPublish()` checks both; the relay URL lives only in `BENCHMARK_RELAY` (`benchmark.js`), which is `null` until HF-01 is decided. |

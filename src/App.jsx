@@ -97,7 +97,7 @@ function NapOverlay({ t }) {
           {t.sleep}
         </button>
         <HoldButton duration={1800} className="gate-hold" onDone={extendSession}>
-          {t.more5}
+          {t.moreTime}
         </HoldButton>
       </div>
     </div>

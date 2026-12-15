@@ -16,7 +16,7 @@ const pt = {
   dressGood: 'Muito bem! Fica-te bem.',
   napTime: 'O dragãozinho está com sono. Hora de descansar!',
   sleep: 'Dormir',
-  more5: 'Mais 5 minutos',
+  moreTime: 'Mais um bocadinho',
   dragonLines: {
     greet: ['Olá! Vamos jogar!', 'Que bom ver-te!', 'Vamos brincar juntos!', 'Estou tão feliz por te ver!'],
     cheer: ['Muito bem!', 'Bravo! Gostei muito!', 'Que esperto!', 'Adorei! Mais uma?', 'Estás a voar alto!'],
@@ -96,7 +96,7 @@ const en = {
   dressGood: 'Well done! That looks great.',
   napTime: 'The little dragon is sleepy. Time to rest!',
   sleep: 'Sleep',
-  more5: '5 more minutes',
+  moreTime: 'A little longer',
   dragonLines: {
     greet: ['Hi! Let’s play!', 'Great to see you!', 'Let’s play together!', 'So happy you’re here!'],
     cheer: ['Well done!', 'Bravo! Loved it!', 'How clever!', 'Loved it! One more?', 'You’re soaring!'],

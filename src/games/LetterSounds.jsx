@@ -21,7 +21,7 @@ function makeRound(locale, level) {
 }
 
 // Audio prompt, tap the letter. The wordless UI: the voice asks, the child taps.
-export default function LetterSounds({ locale, level, onDone }) {
+export default function LetterSounds({ locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(locale, level))
   const [wrong, setWrong] = useState(0)
   const [done, setDone] = useState(false)
@@ -54,7 +54,7 @@ export default function LetterSounds({ locale, level, onDone }) {
   return (
     <div className="game">
       <div className="prompt-row">
-        <button className="round-btn" onClick={() => speak(round.target, locale)} aria-label="audio">
+        <button className="round-btn" onClick={() => speak(round.target, locale)} aria-label={t.a11y.listen}>
           <Icon name="speaker" size={26} />
         </button>
       </div>

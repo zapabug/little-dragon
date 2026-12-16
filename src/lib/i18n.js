@@ -69,6 +69,15 @@ const pt = {
   on: 'Ligado',
   off: 'Desligado',
   back: 'Voltar',
+  // screen-reader labels in the kid screens (never shown, no numbers)
+  a11y: {
+    listen: 'Ouvir',
+    dragon: 'Dragão',
+    takeBack: 'Tirar do prato',
+    dressDragon: 'Vestir o dragão',
+    gear: { glasses: 'Óculos de sol', umbrella: 'Guarda-chuva', scarf: 'Cachecol' },
+    colors: { red: 'Vermelho', blue: 'Azul', yellow: 'Amarelo', green: 'Verde', purple: 'Roxo', orange: 'Laranja', pink: 'Cor-de-rosa' },
+  },
   dataTitle: 'Dados',
   resetAll: 'Apagar todos os dados',
   resetConfirm: 'Toca outra vez para confirmar',
@@ -156,6 +165,15 @@ const en = {
   on: 'On',
   off: 'Off',
   back: 'Back',
+  // screen-reader labels in the kid screens (never shown, no numbers)
+  a11y: {
+    listen: 'Listen',
+    dragon: 'Dragon',
+    takeBack: 'Take off the plate',
+    dressDragon: 'Dress the dragon',
+    gear: { glasses: 'Sunglasses', umbrella: 'Umbrella', scarf: 'Scarf' },
+    colors: { red: 'Red', blue: 'Blue', yellow: 'Yellow', green: 'Green', purple: 'Purple', orange: 'Orange', pink: 'Pink' },
+  },
   dataTitle: 'Data',
   resetAll: 'Erase all data',
   resetConfirm: 'Tap again to confirm',

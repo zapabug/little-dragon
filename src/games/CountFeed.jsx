@@ -81,7 +81,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
         <button
           className={`dragon-btn ${shake ? 'shake' : ''} ${plate.length && !done ? 'ready' : ''}`}
           onClick={serve}
-          aria-label="dragon"
+          aria-label={t.a11y.dragon}
         >
           <Dragon size={130} />
         </button>
@@ -92,7 +92,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
       </div>
       <div className="plate">
         {plate.map((i) => (
-          <button key={i} className="plate-item" onClick={() => takeBack(i)} disabled={done} aria-label="take back">
+          <button key={i} className="plate-item" onClick={() => takeBack(i)} disabled={done} aria-label={t.a11y.takeBack}>
             <Icon name={round.item} size={44} />
           </button>
         ))}
@@ -104,7 +104,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
             className={`tray-item ${plate.includes(i) ? 'fed' : ''}`}
             onClick={() => feed(i)}
             disabled={plate.includes(i) || done}
-            aria-label={`treat ${i + 1}`}
+            aria-label={words[0]}
           >
             <Icon name={round.item} size={64} />
           </button>

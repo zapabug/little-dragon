@@ -57,7 +57,7 @@ export default function MoreLess({ locale, t, level, onDone }) {
   return (
     <div className="game">
       <div className="prompt-row">
-        <button className="round-btn" onClick={() => speak(t.morePrompt, locale)} aria-label="audio">
+        <button className="round-btn" onClick={() => speak(t.morePrompt, locale)} aria-label={t.a11y.listen}>
           <Icon name="speaker" size={26} />
         </button>
       </div>

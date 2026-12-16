@@ -42,7 +42,7 @@ export default function DressDragon({ locale, t, onDone }) {
       </div>
       <div className="gear-row">
         {round.options.map((g) => (
-          <button key={g} className="gear-btn" onClick={() => tap(g)} disabled={done} aria-label={g}>
+          <button key={g} className="gear-btn" onClick={() => tap(g)} disabled={done} aria-label={t.a11y.gear[g]}>
             <Icon name={g} size={70} />
           </button>
         ))}

@@ -16,7 +16,7 @@ export default function ActivityPicker({ pillar, onExit, onOpen }) {
       </div>
       <div className="picker-grid">
         {gamesForPillar(pillar).map((id) => (
-          <button key={id} className="tile-btn" onClick={() => onOpen(id)} aria-label={id}>
+          <button key={id} className="tile-btn" onClick={() => onOpen(id)} aria-label={GAMES[id].skill ? t.skillNames[GAMES[id].skill] : t.a11y.dressDragon}>
             <Icon name={GAMES[id].icon} size={84} />
           </button>
         ))}

@@ -62,7 +62,7 @@ export default function PatternBeads({ locale, t, level, onDone }) {
   return (
     <div className="game">
       <div className="prompt-row">
-        <button className="round-btn" onClick={() => speak(t.patternPrompt, locale)} aria-label="audio">
+        <button className="round-btn" onClick={() => speak(t.patternPrompt, locale)} aria-label={t.a11y.listen}>
           <Icon name="speaker" size={26} />
         </button>
       </div>
@@ -82,7 +82,7 @@ export default function PatternBeads({ locale, t, level, onDone }) {
             style={{ background: c.c }}
             onClick={() => tap(c.k, i)}
             disabled={placed}
-            aria-label={c.k}
+            aria-label={t.a11y.colors[c.k]}
           />
         ))}
       </div>

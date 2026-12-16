@@ -63,7 +63,8 @@ in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if scored, an entry in `SKILLS`
 `i18n.js` has two parallel dicts that must keep identical keys. Some values are functions (`countSentence`,
 `roundsLabel`), arrays (`numbers`, `letters`) or an object of arrays (`dragonLines { greet, cheer }`). `dict()` falls back to pt-PT, which is also
 the default before onboarding. Word pools live in `content.js`: pt-PT words carry syllables, en-CA words
-are spelled letter by letter.
+are spelled letter by letter. Screen-reader labels in the kid screens come from `t.a11y` (and `skillNames`) and
+never carry a number; the level stones are hidden from screen readers.
 
 ## Data kept in two places (keep in sync)
 

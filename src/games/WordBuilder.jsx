@@ -19,7 +19,7 @@ function makeRound(locale, level, override) {
 
 // Build the word: picture + spoken word, then tap the syllables (pt-PT) or
 // letters (en-CA) in order. Synthetic phonics for en, syllable method for pt.
-export default function WordBuilder({ locale, level, override, onDone }) {
+export default function WordBuilder({ locale, t, level, override, onDone }) {
   const [round] = useState(() => makeRound(locale, level, override))
   const [placed, setPlaced] = useState([])
   const [wrongTaps, setWrongTaps] = useState(0)
@@ -71,7 +71,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
         <span className="word-pic">
           <Icon name={round.word.icon} size={130} />
         </span>
-        <button className="round-btn" onClick={() => speak(round.word.w, locale)} aria-label="audio">
+        <button className="round-btn" onClick={() => speak(round.word.w, locale)} aria-label={t.a11y.listen}>
           <Icon name="speaker" size={26} />
         </button>
       </div>

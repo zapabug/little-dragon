@@ -72,8 +72,12 @@ export default function ActivityShell({ id, onExit }) {
     if (sync.greet) {
       setBubble(sync.greet)
       setReady(false)
+      // runs once: whichever comes first, the pause after the greet or the
+      // GREET_MAX_MS fallback (a second run would restart the round's clock)
+      let started = false
       const start = () => {
-        if (!alive) return
+        if (!alive || started) return
+        started = true
         startedAt.current = Date.now()
         setReady(true)
       }

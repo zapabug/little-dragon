@@ -3,7 +3,8 @@ import { speak, sfx } from '../lib/audio.js'
 import { ODD_CATS, drawFresh, freshLayout, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
-const MAIN_CATS = ['animals', 'sky', 'plants']
+// a category with at least 3 items can be the main one (GAM-06)
+const MAIN_CATS = ['animals', 'sky', 'plants', 'ride']
 
 function makeRound() {
   return freshLayout('odd', buildRound, (r) => r.main + ':' + r.odd)

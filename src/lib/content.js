@@ -1,27 +1,59 @@
 // Content pools per locale. Pictures come from src/components/Icons.jsx;
 // audio prompts are spoken with the device's speech engine (src/lib/audio.js).
 
+// Word builder pools (GAM-02). pt-PT: open syllables first (CV-CV), three
+// syllables at level 4. en-CA: CVC words first, digraphs and blends at level 4.
+// `icon` is the picture's name (src/assets/pics, tools/pics).
 export const PT_WORDS = [
   { w: 'bola', syl: ['bo', 'la'], icon: 'ball', level: 1 },
   { w: 'lua', syl: ['lu', 'a'], icon: 'moon', level: 1 },
   { w: 'gato', syl: ['ga', 'to'], icon: 'cat', level: 1 },
+  { w: 'uva', syl: ['u', 'va'], icon: 'grapes', level: 1 },
+  { w: 'vaca', syl: ['va', 'ca'], icon: 'cow', level: 1 },
+  { w: 'cama', syl: ['ca', 'ma'], icon: 'bed', level: 1 },
   { w: 'casa', syl: ['ca', 'sa'], icon: 'house', level: 2 },
   { w: 'sapo', syl: ['sa', 'po'], icon: 'frog', level: 2 },
   { w: 'pipa', syl: ['pi', 'pa'], icon: 'barrel', level: 2 }, // pt-PT: a barrel (kite is pt-BR)
+  { w: 'mesa', syl: ['me', 'sa'], icon: 'table', level: 2 },
+  { w: 'dado', syl: ['da', 'do'], icon: 'die', level: 2 },
+  { w: 'sopa', syl: ['so', 'pa'], icon: 'soup', level: 2 },
   { w: 'pato', syl: ['pa', 'to'], icon: 'duck', level: 3 },
+  { w: 'foca', syl: ['fo', 'ca'], icon: 'seal', level: 3 },
+  { w: 'bolo', syl: ['bo', 'lo'], icon: 'cake', level: 3 },
+  { w: 'rato', syl: ['ra', 'to'], icon: 'mouse', level: 3 },
+  { w: 'lobo', syl: ['lo', 'bo'], icon: 'wolf', level: 3 },
   { w: 'banana', syl: ['ba', 'na', 'na'], icon: 'banana', level: 4 },
   { w: 'tomate', syl: ['to', 'ma', 'te'], icon: 'tomato', level: 4 },
+  { w: 'macaco', syl: ['ma', 'ca', 'co'], icon: 'monkey', level: 4 },
+  { w: 'sapato', syl: ['sa', 'pa', 'to'], icon: 'shoe', level: 4 },
+  { w: 'boneca', syl: ['bo', 'ne', 'ca'], icon: 'doll', level: 4 },
+  { w: 'pipoca', syl: ['pi', 'po', 'ca'], icon: 'popcorn', level: 4 },
+  { w: 'janela', syl: ['ja', 'ne', 'la'], icon: 'window', level: 4 },
+  { w: 'camelo', syl: ['ca', 'me', 'lo'], icon: 'camel', level: 4 },
 ]
 
 export const EN_WORDS = [
   { w: 'cat', icon: 'cat', level: 1 },
   { w: 'dog', icon: 'dog', level: 1 },
   { w: 'sun', icon: 'sun', level: 1 },
+  { w: 'hat', icon: 'hat', level: 1 },
+  { w: 'fox', icon: 'fox', level: 1 },
   { w: 'pig', icon: 'pig', level: 2 },
   { w: 'cup', icon: 'cup', level: 2 },
+  { w: 'hen', icon: 'hen', level: 2 },
+  { w: 'bug', icon: 'bug', level: 2 },
+  { w: 'van', icon: 'van', level: 2 },
   { w: 'bus', icon: 'bus', level: 3 },
+  { w: 'box', icon: 'box', level: 3 },
+  { w: 'jet', icon: 'jet', level: 3 },
+  { w: 'bed', icon: 'bed', level: 3 },
   { w: 'fish', icon: 'fish', level: 4 },
   { w: 'star', icon: 'star', level: 4 },
+  { w: 'frog', icon: 'frog', level: 4 },
+  { w: 'duck', icon: 'duck', level: 4 },
+  { w: 'ship', icon: 'ship', level: 4 },
+  { w: 'crab', icon: 'crab', level: 4 },
+  { w: 'drum', icon: 'drum', level: 4 },
 ]
 
 export function wordsFor(locale, level) {
@@ -29,7 +61,8 @@ export function wordsFor(locale, level) {
   return pool.filter((x) => x.level <= level)
 }
 
-export const COUNTABLES = ['apple', 'star', 'fish', 'flower']
+// treats for feed-the-dragon and more-or-less; each needs itemWords in both dicts
+export const COUNTABLES = ['apple', 'star', 'fish', 'flower', 'carrot', 'cookie', 'egg']
 
 export const PATTERN_COLORS = [
   { k: 'red', c: '#e5484d' },
@@ -43,10 +76,10 @@ export const PATTERN_COLORS = [
 
 // categories for "odd one out": 3 items from one category + 1 intruder
 export const ODD_CATS = {
-  animals: ['cat', 'dog', 'frog', 'fish', 'duck'],
+  animals: ['cat', 'dog', 'frog', 'fish', 'duck', 'cow', 'mouse', 'pig', 'hen', 'fox', 'monkey', 'seal', 'wolf', 'camel', 'crab'],
   sky: ['sun', 'moon', 'star'],
-  plants: ['flower', 'apple', 'banana', 'tomato'],
-  ride: ['car', 'bus'],
+  plants: ['flower', 'apple', 'banana', 'tomato', 'grapes', 'carrot'],
+  ride: ['car', 'bus', 'van', 'jet', 'ship'],
 }
 
 export const WEATHERS = [

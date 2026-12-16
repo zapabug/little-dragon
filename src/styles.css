@@ -518,10 +518,13 @@ button {
 /* pattern beads */
 .beads-row {
   display: flex;
+  flex-wrap: wrap; /* long level-4 rows wrap on small phones */
+  justify-content: center;
   align-items: center;
   gap: 8px;
+  max-width: 92vw;
   background: #fff;
-  border-radius: 999px;
+  border-radius: 30px;
   padding: 14px 18px;
   box-shadow: var(--shadow);
 }
@@ -543,6 +546,8 @@ button {
 }
 .bead-options {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: clamp(14px, 4vw, 26px);
 }
 .bead-btn {

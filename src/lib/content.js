@@ -36,6 +36,9 @@ export const PATTERN_COLORS = [
   { k: 'blue', c: '#3b82f6' },
   { k: 'yellow', c: '#f0b429' },
   { k: 'green', c: '#22c55e' },
+  { k: 'purple', c: '#8b5cf6' },
+  { k: 'orange', c: '#f97316' },
+  { k: 'pink', c: '#ec4899' },
 ]
 
 // categories for "odd one out": 3 items from one category + 1 intruder

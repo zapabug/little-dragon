@@ -101,7 +101,9 @@ const pt = {
     egg: ['ovo', 'ovos', 'm'],
   },
   weatherPhrase: { sun: 'Faz sol', rain: 'Está a chover', snow: 'Está a nevar' },
-  letters: 'ameiuopstcbdfgrvz'.split(''),
+  // teaching order: vowels and m first, then steady sounds; x (its sound
+  // changes from word to word), h (silent), q, k, w, y left out
+  letters: 'ameiuopltsncbdfgrvzj'.split(''),
 }
 
 const en = {

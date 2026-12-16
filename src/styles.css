@@ -349,21 +349,51 @@ button {
   align-items: center;
   gap: 18px;
 }
-.fed-dots {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  max-width: 140px;
-}
-.fed-dots i {
-  width: 16px;
-  height: 16px;
+/* tapping the dragon is "done" (GAM-03); it nudges once food is on the plate */
+.dragon-btn {
+  background: none;
+  border: 0;
+  padding: 0;
   border-radius: 50%;
-  background: #e8dcc6;
-  display: inline-block;
+  cursor: pointer;
 }
-.fed-dots i.on {
-  background: var(--green);
+.dragon-btn.ready {
+  animation: nudge 1.6s ease-in-out infinite;
+}
+.count-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px 18px;
+}
+.count-num {
+  font-size: clamp(2.6rem, 9vw, 3.6rem);
+  font-weight: 800;
+  color: var(--blue-deep);
+  line-height: 1;
+}
+.plate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 72px;
+  min-width: min(420px, 86vw);
+  max-width: 520px;
+  padding: 8px 14px;
+  border: 3px dashed #d9c9ae;
+  border-radius: 40px;
+  background: #fffdf8;
+}
+.plate-item {
+  background: none;
+  border: 0;
+  padding: 2px;
+  display: inline-flex;
   animation: pop 0.25s ease;
 }
 .tray-grid {
@@ -846,6 +876,20 @@ button {
 }
 
 /* ---------- animations ---------- */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dragon-btn.ready {
+    animation: none;
+  }
+}
 @keyframes bob {
   0%,
   100% {

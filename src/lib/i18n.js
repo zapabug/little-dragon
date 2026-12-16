@@ -20,6 +20,8 @@ const pt = {
   // item = itemWords[k]: [singular, plural, gender]
   countSentence: (n, item) => `Dá ${ptCount(n, item[2])} ${n === 1 ? item[0] : item[1]} ao dragão`,
   countWord: (n, item) => ptCount(n, item[2]),
+  countDone: 'Toca no dragão quando acabares.',
+  countAgain: 'Vamos contar outra vez!',
   dressGood: 'Muito bem! Fica-te bem.',
   napTime: 'O dragãozinho está com sono. Hora de descansar!',
   sleep: 'Dormir',
@@ -102,6 +104,8 @@ const en = {
   // item = itemWords[k]: [singular, plural]
   countSentence: (n, item) => `Feed the dragon ${EN_NUMBERS[n]} ${n === 1 ? item[0] : item[1]}`,
   countWord: (n) => EN_NUMBERS[n],
+  countDone: 'Tap the dragon when you are done.',
+  countAgain: 'Let’s count again!',
   dressGood: 'Well done! That looks great.',
   napTime: 'The little dragon is sleepy. Time to rest!',
   sleep: 'Sleep',

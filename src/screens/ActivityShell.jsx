@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS } from '../lib/store.js'
+import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS, getState } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
 import { sfx, speak, useSpokenText } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
@@ -22,6 +22,15 @@ import DressDragon from '../games/DressDragon.jsx'
 // GREET_MAX_MS if the speech engine never reports the end
 const GREET_PAUSE_MS = 800
 const GREET_MAX_MS = 4000
+
+// BEH-16: a set cut short (← or the wind-down) is kept per game for the rest
+// of the session, so coming back carries on where it stopped
+const openSets = new Map()
+
+function sessionStart() {
+  const s = getState().openSession
+  return s ? s.start : null
+}
 
 const GAME_COMPONENTS = {
   'letter-sounds': LetterSounds,
@@ -51,8 +60,12 @@ export default function ActivityShell({ id, onExit }) {
   const [bubble, setBubble] = useState('')
   const [ready, setReady] = useState(false) // false while the first-round greet is spoken
   // BEH-16: rounds are played in sets; `finished` holds the level change once a set ends
-  const setRef = useRef({ played: 0, clean: 0 })
-  const [setPlayed, setSetPlayed] = useState(0)
+  const setRef = useRef(null)
+  if (!setRef.current) {
+    const kept = openSets.get(id)
+    setRef.current = kept && kept.session === sessionStart() ? { played: kept.played, clean: kept.clean } : { played: 0, clean: 0 }
+  }
+  const [setPlayed, setSetPlayed] = useState(setRef.current.played)
   const [finished, setFinished] = useState(null)
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
@@ -61,6 +74,16 @@ export default function ActivityShell({ id, onExit }) {
   // the round setup below (repeat greet, lost tweak, second LLM request)
   const levelRef = useRef(level)
   levelRef.current = level
+
+  // keep an unfinished set when the game closes; a finished one is gone
+  useEffect(
+    () => () => {
+      const set = setRef.current
+      if (set.played > 0 && set.played < SET_ROUNDS) openSets.set(id, { ...set, session: sessionStart() })
+      else openSets.delete(id)
+    },
+    [id],
+  )
 
   useEffect(() => {
     startedAt.current = Date.now()

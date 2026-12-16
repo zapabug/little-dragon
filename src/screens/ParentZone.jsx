@@ -97,6 +97,9 @@ export default function ParentZone({ onExit }) {
     const res = await enableCompanion('auto', (m) => setCompMsg(m))
     if (res.ok) {
       setCompMsg('')
+    } else if (res.reason === 'switched off') {
+      // the parent switched it off while it was loading: nothing failed
+      setCompMsg('')
     } else {
       setPatch({ companion: { ...app.companion, enabled: false } })
       setCompError(true)

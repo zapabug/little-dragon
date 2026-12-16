@@ -37,6 +37,6 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 
 | ID | Rule |
 | --- | --- |
-| BEH-12 | `speak()` uses `speechSynthesis` at rate 0.85 and pitch 1.05. It picks a voice for the exact locale, falling back to the same language. It cancels anything already being said. |
+| BEH-12 | `speak()` uses `speechSynthesis` at rate 0.85 and pitch 1.05. It picks a voice for the exact locale, then the closest one: for pt-PT a voice tagged plain `pt` (how espeak-ng tags European Portuguese), then any Portuguese voice **except Brazilian**; for en-CA, `en-US`, then any English. Plain voices come before espeak-ng's `+variant` voices. It cancels anything already being said. |
 | BEH-13 | UI sounds (tap, good, tryAgain) are synthesized with WebAudio. Sound off mutes both sounds and voice. |
 | BEH-14 | On the first round of a game the dragon greets with a scripted line; each game then speaks its own prompt. |

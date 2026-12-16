@@ -52,12 +52,26 @@ export const sfx = {
 
 // --- voice prompts via the browser's built-in speech engine ---
 // pt-PT and en-CA voices when the device has them; graceful no-op otherwise.
+// BEH-12: exact locale first, then the closest one. Voice lists differ by
+// device: espeak-ng (Linux) tags European Portuguese as plain "pt" and lists
+// "pt-BR" first, so a Brazilian voice is never a fallback for pt-PT.
+const CLOSEST = { 'pt-PT': ['pt'], 'en-CA': ['en-US'] }
+
 function pickVoice(lang) {
   try {
-    const voices = window.speechSynthesis.getVoices()
+    const tag = (v) => v.lang.replace('_', '-').toLowerCase()
+    const all = window.speechSynthesis.getVoices()
+    // espeak-ng also lists every voice as "+variant" copies; plain ones first
+    const voices = [...all.filter((v) => !v.name.includes('+')), ...all.filter((v) => v.name.includes('+'))]
+    const want = lang.toLowerCase()
+    const base = want.slice(0, 2)
+    const allowed = (v) => !(want === 'pt-pt' && tag(v) === 'pt-br')
+    const byTag = (t) => voices.find((v) => tag(v) === t.toLowerCase())
     return (
-      voices.find((v) => v.lang.replace('_', '-') === lang) ||
-      voices.find((v) => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)))
+      byTag(want) ||
+      (CLOSEST[lang] || []).map(byTag).find(Boolean) ||
+      voices.find((v) => tag(v).startsWith(base) && allowed(v)) ||
+      null
     )
   } catch {
     return null

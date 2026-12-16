@@ -8,7 +8,7 @@ import { Icon } from '../components/Icons.jsx'
 const GEARS = ['glasses', 'umbrella', 'scarf']
 
 // Creative pillar — never scored, no attempts recorded. The dragon dresses
-// for the weather; any choice gets a reaction, the right one gets a party.
+// for the weather; a wrong pick only plays tryAgain, the right one gets a party.
 export default function DressDragon({ locale, t, onDone }) {
   const [round] = useState(() => ({ weather: drawFresh('weather', WEATHERS, (w) => w.k), options: shuffle(GEARS) }))
   const [worn, setWorn] = useState(null)

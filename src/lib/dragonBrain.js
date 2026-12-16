@@ -290,8 +290,8 @@ function sanitizeLine(s, max = 70) {
 
 // ---------- public per-round API ----------
 
-// Synchronous, instant: scripted greet for the round (spoken before the
-// game's own audio prompt, which always fires a few hundred ms later).
+// Synchronous, instant: scripted greet for the round. The game, and so its
+// own audio prompt, starts only after the greet has been spoken (BEH-14).
 export function quickPlan({ locale, roundNo }) {
   const t = dict(locale)
   const pool = (t.dragonLines && t.dragonLines.greet) || []

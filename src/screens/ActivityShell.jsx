@@ -43,8 +43,9 @@ const GAME_COMPONENTS = {
 }
 
 // Wraps every mini-game with the shared round loop: record the attempt
-// (scored games only), adapt difficulty invisibly, give a star, celebrate,
-// then hand over to a freshly generated round. The dragon companion adds a
+// (scored games only), give a star, celebrate, then hand over to a freshly
+// generated round; rounds come in sets of 5 that set the level (BEH-16).
+// The level is shown as stones, never as a number. The dragon companion adds a
 // spoken greet/cheer bubble and (when the local LLM is on) a validated
 // parameter tweak for the next round.
 export default function ActivityShell({ id, onExit }) {

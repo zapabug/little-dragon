@@ -62,18 +62,23 @@ function pickVoice(lang) {
   try {
     const tag = (v) => v.lang.replace('_', '-').toLowerCase()
     const all = window.speechSynthesis.getVoices()
-    // espeak-ng also lists every voice as "+variant" copies; plain ones first
-    const voices = [...all.filter((v) => !v.name.includes('+')), ...all.filter((v) => v.name.includes('+'))]
     const want = lang.toLowerCase()
     const base = want.slice(0, 2)
     const allowed = (v) => !(want === 'pt-pt' && tag(v) === 'pt-br')
-    const byTag = (wanted) => voices.find((v) => tag(v) === wanted.toLowerCase())
-    return (
-      byTag(want) ||
-      (CLOSEST[lang] || []).map(byTag).find(Boolean) ||
-      voices.find((v) => tag(v).startsWith(base) && allowed(v)) ||
-      null
-    )
+    const choose = (voices) => {
+      const byTag = (wanted) => voices.find((v) => tag(v) === wanted.toLowerCase())
+      return (
+        byTag(want) ||
+        (CLOSEST[lang] || []).map(byTag).find(Boolean) ||
+        voices.find((v) => tag(v).startsWith(base) && allowed(v)) ||
+        null
+      )
+    }
+    // espeak-ng also lists every voice as "+variant" copies; plain ones first
+    const plainFirst = (vs) => [...vs.filter((v) => !v.name.includes('+')), ...vs.filter((v) => v.name.includes('+'))]
+    // MIS-04: a voice that runs on the device first; a remote one (it sends the
+    // text to a server) only when the device has no local voice for the language
+    return choose(plainFirst(all.filter((v) => v.localService))) || choose(plainFirst(all.filter((v) => !v.localService)))
   } catch {
     return null
   }

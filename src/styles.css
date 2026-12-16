@@ -16,6 +16,7 @@
   --danger: #d9534f;
   --radius: 22px;
   --shadow: 0 6px 18px rgba(74, 63, 53, 0.14);
+  --speaking: var(--blue-deep);
 }
 
 * {
@@ -810,6 +811,38 @@ button {
   border: 8px solid transparent;
   border-right-color: #fff;
   border-left: 0;
+}
+
+/* ---------- read aloud (BEH-15): what the voice is reading lights up ---------- */
+.bubble,
+.chip,
+.slot,
+.nap-text {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.bubble.speaking,
+.chip.speaking,
+.slot.speaking,
+.slots.speaking .slot,
+.nap-text.speaking {
+  box-shadow:
+    0 0 0 4px var(--speaking),
+    var(--shadow);
+  transform: scale(1.06);
+}
+.nap-text.speaking {
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble.speaking,
+  .chip.speaking,
+  .slot.speaking,
+  .slots.speaking .slot,
+  .nap-text.speaking {
+    transform: none;
+  }
 }
 
 /* ---------- animations ---------- */

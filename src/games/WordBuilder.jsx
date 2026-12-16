@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { speak, sfx } from '../lib/audio.js'
+import { speak, sfx, useSpokenText } from '../lib/audio.js'
 import { wordsFor, pick, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
@@ -26,6 +26,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
   const [shakeChip, setShakeChip] = useState(null)
   const later = useTimeout()
   const lastHover = useRef({}) // chip index -> when hover last spoke it
+  const spoken = useSpokenText() // BEH-15: light up what the voice is reading
 
   useEffect(() => {
     const id = setTimeout(() => speak(round.word.w, locale), 350)
@@ -73,9 +74,12 @@ export default function WordBuilder({ locale, level, override, onDone }) {
           <Icon name="speaker" size={26} />
         </button>
       </div>
-      <div className="slots">
+      <div className={`slots ${spoken === round.word.w ? 'speaking' : ''}`}>
         {round.seq.map((piece, i) => (
-          <span key={i} className={`slot ${i < placed.length ? 'filled' : ''}`}>
+          <span
+            key={i}
+            className={`slot ${i < placed.length ? 'filled' : ''} ${i < placed.length && spoken === piece ? 'speaking' : ''}`}
+          >
             {i < placed.length ? piece : ''}
           </span>
         ))}
@@ -84,7 +88,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
         {round.chips.map((chip, i) => (
           <button
             key={`${chip}-${i}`}
-            className={`chip ${placed.includes(i) ? 'used' : ''} ${shakeChip === i ? 'shake' : ''}`}
+            className={`chip ${placed.includes(i) ? 'used' : ''} ${shakeChip === i ? 'shake' : ''} ${spoken === chip ? 'speaking' : ''}`}
             onClick={() => tapChip(chip, i)}
             onPointerEnter={(e) => hoverChip(e, chip, i)}
             disabled={placed.includes(i) || done}

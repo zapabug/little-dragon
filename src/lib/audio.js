@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { getState } from './store.js'
 
 // --- tiny synth for UI sounds (no audio assets needed) ---
@@ -82,6 +83,28 @@ function pickVoice(lang) {
 // nothing references it, so it is kept here until it ends.
 let liveUtterance = null
 
+// BEH-15: the text the engine is reading right now (from its start event to
+// its end), so screens can light it up; null when nothing is being read
+let spokenNow = null
+const spokenListeners = new Set()
+
+function setSpokenNow(text) {
+  if (spokenNow === text) return
+  spokenNow = text
+  spokenListeners.forEach((l) => l())
+}
+
+function subscribeSpoken(l) {
+  spokenListeners.add(l)
+  return () => {
+    spokenListeners.delete(l)
+  }
+}
+
+export function useSpokenText() {
+  return useSyncExternalStore(subscribeSpoken, () => spokenNow)
+}
+
 // onEnd runs once the line has been spoken, interrupted or failed, and right
 // away (next tick) when nothing is spoken at all (sound off, no engine).
 export function speak(text, locale = 'pt-PT', { onEnd } = {}) {
@@ -101,8 +124,14 @@ export function speak(text, locale = 'pt-PT', { onEnd } = {}) {
     const finish = () => {
       if (ended) return
       ended = true
-      if (liveUtterance === u) liveUtterance = null
+      if (liveUtterance === u) {
+        liveUtterance = null
+        setSpokenNow(null)
+      }
       if (onEnd) onEnd()
+    }
+    u.onstart = () => {
+      if (liveUtterance === u) setSpokenNow(text)
     }
     u.onend = finish
     u.onerror = finish

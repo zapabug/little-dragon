@@ -30,7 +30,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   const later = useTimeout()
 
   useEffect(() => {
-    const id = setTimeout(() => speak(t.countSentence(t.numbers[round.n], t.itemWords[round.item][1]), locale), 400)
+    const id = setTimeout(() => speak(t.countSentence(round.n, t.itemWords[round.item]), locale), 400)
     return () => clearTimeout(id)
   }, [round, locale, t])
 
@@ -39,7 +39,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
     if (fed < round.n) {
       const next = fed + 1
       setFed(next)
-      speak(t.numbers[next], locale)
+      speak(t.countWord(next, t.itemWords[round.item]), locale)
       if (next === round.n) {
         setDone(true)
         later(() => onDone(over === 0, { taps: next + over }), 1000)

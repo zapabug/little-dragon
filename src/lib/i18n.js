@@ -1,5 +1,10 @@
 export const LOCALES = ['pt-PT', 'en-CA']
 
+const PT_NUMBERS = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez']
+// pt-PT number words agree with a feminine noun for 1 and 2 (uma maçã, duas maçãs)
+const EN_NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const ptCount = (n, gender) => (gender === 'f' && (n === 1 || n === 2) ? ['', 'uma', 'duas'][n] : PT_NUMBERS[n])
+
 const pt = {
   appName: 'Dragãozinho',
   tagline: 'Aprender brincando',
@@ -12,7 +17,9 @@ const pt = {
   morePrompt: 'Onde há mais?',
   patternPrompt: 'O que vem a seguir?',
   oddPrompt: 'Qual é diferente?',
-  countSentence: (num, plural) => `Dá ${num} ${plural} ao dragão`,
+  // item = itemWords[k]: [singular, plural, gender]
+  countSentence: (n, item) => `Dá ${ptCount(n, item[2])} ${n === 1 ? item[0] : item[1]} ao dragão`,
+  countWord: (n, item) => ptCount(n, item[2]),
   dressGood: 'Muito bem! Fica-te bem.',
   napTime: 'O dragãozinho está com sono. Hora de descansar!',
   sleep: 'Dormir',
@@ -69,12 +76,12 @@ const pt = {
     'think.odd': 'Qual é diferente?',
   },
   pillarNames: { reading: 'Leitura', math: 'Matemática', thinking: 'Pensamento', creative: 'Criatividade' },
-  numbers: ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'],
+  numbers: PT_NUMBERS,
   itemWords: {
-    apple: ['maçã', 'maçãs'],
-    star: ['estrela', 'estrelas'],
-    fish: ['peixe', 'peixes'],
-    flower: ['flor', 'flores'],
+    apple: ['maçã', 'maçãs', 'f'],
+    star: ['estrela', 'estrelas', 'f'],
+    fish: ['peixe', 'peixes', 'm'],
+    flower: ['flor', 'flores', 'f'],
   },
   weatherPhrase: { sun: 'Faz sol', rain: 'Está a chover', snow: 'Está a nevar' },
   letters: 'ameiuopstcbdfgrvz'.split(''),
@@ -92,7 +99,9 @@ const en = {
   morePrompt: 'Where are there more?',
   patternPrompt: 'What comes next?',
   oddPrompt: 'Which one is different?',
-  countSentence: (num, plural) => `Feed the dragon ${num} ${plural}`,
+  // item = itemWords[k]: [singular, plural]
+  countSentence: (n, item) => `Feed the dragon ${EN_NUMBERS[n]} ${n === 1 ? item[0] : item[1]}`,
+  countWord: (n) => EN_NUMBERS[n],
   dressGood: 'Well done! That looks great.',
   napTime: 'The little dragon is sleepy. Time to rest!',
   sleep: 'Sleep',
@@ -149,7 +158,7 @@ const en = {
     'think.odd': 'Spot the odd one',
   },
   pillarNames: { reading: 'Reading', math: 'Math', thinking: 'Thinking', creative: 'Creative' },
-  numbers: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+  numbers: EN_NUMBERS,
   itemWords: {
     apple: ['apple', 'apples'],
     star: ['star', 'stars'],

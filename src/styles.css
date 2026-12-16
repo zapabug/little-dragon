@@ -921,34 +921,43 @@ button {
   border-left: 0;
 }
 
-/* ---------- read aloud (BEH-15): what the voice is reading lights up ---------- */
-.bubble,
+/* ---------- read aloud (BEH-15): what the voice is saying lights up ---------- */
+/* in a line (bubble, nap text): only the syllable or word being said */
+.syl {
+  border-radius: 6px;
+  transition:
+    background-color 0.08s ease,
+    color 0.08s ease;
+}
+.syl.lit {
+  background: var(--speaking);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--speaking);
+}
+/* in the word builder: the piece being said (chip, slot) or the whole row */
 .chip,
-.slot,
-.nap-text {
+.slot {
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-.bubble.speaking,
 .chip.speaking,
 .slot.speaking,
-.slots.speaking .slot,
-.nap-text.speaking {
+.slots.speaking .slot {
   box-shadow:
     0 0 0 4px var(--speaking),
     var(--shadow);
   transform: scale(1.06);
 }
-.nap-text.speaking {
-  border-radius: 12px;
-}
 @media (prefers-reduced-motion: reduce) {
-  .bubble.speaking,
+  .syl,
+  .chip,
+  .slot {
+    transition: none;
+  }
   .chip.speaking,
   .slot.speaking,
-  .slots.speaking .slot,
-  .nap-text.speaking {
+  .slots.speaking .slot {
     transform: none;
   }
 }

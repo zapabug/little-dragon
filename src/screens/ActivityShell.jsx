@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS, getState } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
-import { sfx, speak, useSpokenText } from '../lib/audio.js'
+import { sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
 import { quickPlan, enrich, companionWanted } from '../lib/dragonBrain.js'
 import { useTimeout } from '../lib/useTimeout.js'
@@ -9,6 +9,7 @@ import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
 import Confetti from '../components/Confetti.jsx'
 import LevelPath, { SetDots } from '../components/LevelPath.jsx'
+import SpokenLine from '../components/SpokenLine.jsx'
 
 import LetterSounds from '../games/LetterSounds.jsx'
 import WordBuilder from '../games/WordBuilder.jsx'
@@ -175,7 +176,6 @@ export default function ActivityShell({ id, onExit }) {
   }
 
   const override = planRef.current ? planRef.current.tweak : null
-  const spoken = useSpokenText()
 
   return (
     <div className="activity">
@@ -190,7 +190,11 @@ export default function ActivityShell({ id, onExit }) {
       </div>
       <div className="companion">
         <Dragon size={54} />
-        {bubble ? <span className={`bubble ${spoken === bubble ? 'speaking' : ''}`}>{bubble}</span> : null}
+        {bubble ? (
+          <span className="bubble">
+            <SpokenLine text={bubble} locale={locale} />
+          </span>
+        ) : null}
       </div>
       {finished ? (
         <div className="game set-done">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useApp, ensureSession, closeSession, extendSession, sessionCapAt, windDownDue } from './lib/store.js'
 import { dict } from './lib/i18n.js'
-import { speak, sfx, useSpokenText } from './lib/audio.js'
+import { speak, sfx } from './lib/audio.js'
+import SpokenLine from './components/SpokenLine.jsx'
 import { restoreCompanion } from './lib/dragonBrain.js'
 import Onboard from './screens/Onboard.jsx'
 import KidHome from './screens/KidHome.jsx'
@@ -91,7 +92,6 @@ function WindDown({ t, locale, onParent }) {
 }
 
 function NapOverlay({ t, locale }) {
-  const spoken = useSpokenText()
   // MIS-02: kid-facing text is also spoken
   useEffect(() => {
     speak(t.napTime, locale)
@@ -101,7 +101,9 @@ function NapOverlay({ t, locale }) {
     <div className="nap-overlay">
       <div className="nap-card">
         <Dragon mood="sleepy" size={150} />
-        <p className={`nap-text ${spoken === t.napTime ? 'speaking' : ''}`}>{t.napTime}</p>
+        <p className="nap-text">
+          <SpokenLine text={t.napTime} locale={locale} />
+        </p>
         <button
           className="big-btn"
           onClick={() => {

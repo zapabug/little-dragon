@@ -387,11 +387,24 @@ const ART = {
     ),
 }
 
-export function Icon({ name, size = 64, className }) {
+// Generated pictures (tools/pics, MIS-02) for words, treats and items, one
+// WebP per icon name, bundled with the app. A name with a picture shows it;
+// `drawn` keeps the SVG art (a screen that must not mix the two styles).
+const PIC_FILES = import.meta.glob('../assets/pics/*.webp', { eager: true, query: '?url', import: 'default' })
+const PICS = Object.fromEntries(
+  Object.entries(PIC_FILES).map(([path, url]) => [path.split('/').pop().replace('.webp', ''), url]),
+)
+
+export function Icon({ name, size = 64, className, drawn = false }) {
   const art = ART[name]
+  const pic = drawn ? null : PICS[name]
   return (
     <span className={`icon ${className || ''}`} style={{ display: 'inline-flex', lineHeight: 0 }}>
-      {art ? art(size) : null}
+      {pic ? (
+        <img className="pic" src={pic} width={size} height={size} alt="" draggable={false} />
+      ) : art ? (
+        art(size)
+      ) : null}
     </span>
   )
 }

@@ -1,0 +1,14 @@
+{
+  "1": {"class_type": "CLIPLoaderGGUF", "inputs": {"clip_name": "flux2-klein-4b-uncensored-q4_k_m.gguf", "type": "flux2"}},
+  "2": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default"}},
+  "3": {"class_type": "VAELoader", "inputs": {"vae_name": "flux2-vae.safetensors"}},
+  "4": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": 768, "height": 768, "batch_size": 1}},
+  "5": {"class_type": "Flux2Scheduler", "inputs": {"steps": 4, "width": 768, "height": 768}},
+  "6": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler_ancestral_cfg_pp"}},
+  "7": {"class_type": "RandomNoise", "inputs": {"noise_seed": 1}},
+  "8": {"class_type": "CLIPTextEncode", "inputs": {"text": "placeholder", "clip": ["1", 0]}},
+  "10": {"class_type": "BasicGuider", "inputs": {"model": ["2", 0], "conditioning": ["8", 0]}},
+  "11": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["7", 0], "guider": ["10", 0], "sampler": ["6", 0], "sigmas": ["5", 0], "latent_image": ["4", 0]}},
+  "12": {"class_type": "VAEDecode", "inputs": {"samples": ["11", 0], "vae": ["3", 0]}},
+  "13": {"class_type": "SaveImage", "inputs": {"filename_prefix": "little-dragon/pic", "images": ["12", 0]}}
+}

@@ -55,7 +55,9 @@ The app is a pure static frontend — pick any static host:
 
 - **Wordless kid UI** — every prompt is spoken with the device's built-in
   speech engine (`speechSynthesis`, pt-PT / en-CA voice when available) and
-  illustrated with inline SVG. Zero audio/image assets to ship.
+  illustrated: words, treats and items with pictures generated locally
+  (`tools/pics`, bundled as small WebP files), the dragon and the interface
+  with inline SVG. No audio files; nothing is fetched at runtime.
 - **Stealth assessment** — difficulty adapts per skill (levels 1–4, shown to the
   child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off). No quizzes, no test
   pages, nothing that looks like an IQ test.

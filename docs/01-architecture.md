@@ -22,7 +22,7 @@
 | `src/lib/useTimeout.js` | `useTimeout()`: handler timers cleared on unmount (game completion, next round) |
 | `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
 | `src/games/` | The 7 mini-games (docs/03) |
-| `src/components/` | Dragon mascot, `Icons.jsx` (all SVG art), Confetti, HoldButton, LevelPath (level stones and set dots, BEH-16) |
+| `src/components/` | Dragon mascot, `Icons.jsx` (SVG art, and the generated pictures from `src/assets/pics/` by icon name), Confetti, HoldButton, LevelPath (level stones and set dots, BEH-16) |
 | `src/styles.css` | The single global stylesheet; design tokens in `:root` |
 
 ## Navigation
@@ -56,7 +56,9 @@ field inside `profile` or `companion` does not.
 
 Adding a game takes five changes: the component in `src/games/`, an entry in `GAMES` (`games.js`), an entry
 in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if scored, an entry in `SKILLS` (`skills.js`) plus a
-`skillNames` label in both dicts in `i18n.js`. Any new art goes into the `ART` map in `Icons.jsx`.
+`skillNames` label in both dicts in `i18n.js`. Interface art goes into the `ART` map in `Icons.jsx`. A picture for a
+word, treat or item is generated with `tools/pics` (see its README) as `src/assets/pics/<name>.webp`: `Icon` shows
+the picture for a name that has one, and the SVG otherwise (`drawn` forces the SVG).
 
 ## i18n
 

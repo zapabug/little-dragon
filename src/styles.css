@@ -921,6 +921,15 @@ button {
   border-left: 0;
 }
 
+/* generated pictures (Icon): never dragged or picked like text */
+.pic {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
 /* ---------- read aloud (BEH-15): what the voice is saying lights up ---------- */
 /* in a line (bubble, nap text): only the syllable or word being said */
 .syl {

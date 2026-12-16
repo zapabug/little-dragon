@@ -35,7 +35,7 @@ export default function DressDragon({ locale, t, onDone }) {
   return (
     <div className="game">
       <div className="weather-big">
-        <Icon name={round.weather.k === 'sun' ? 'sun' : round.weather.k === 'rain' ? 'cloudRain' : 'snow'} size={110} />
+        <Icon name={round.weather.k === 'sun' ? 'sun' : round.weather.k === 'rain' ? 'cloudRain' : 'snow'} size={110} drawn />
       </div>
       <div className="dragon-stage">
         <Dragon size={170} accessory={worn} />
@@ -43,7 +43,7 @@ export default function DressDragon({ locale, t, onDone }) {
       <div className="gear-row">
         {round.options.map((g) => (
           <button key={g} className="gear-btn" onClick={() => tap(g)} disabled={done} aria-label={t.a11y.gear[g]}>
-            <Icon name={g} size={70} />
+            <Icon name={g} size={70} drawn />
           </button>
         ))}
       </div>

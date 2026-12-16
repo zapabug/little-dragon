@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { speak, sfx, useSpokenText } from '../lib/audio.js'
-import { wordsFor, drawFresh, shuffle } from '../lib/content.js'
+import { wordsFor, takeFresh, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
@@ -11,7 +11,8 @@ function makeRound(locale, level, override) {
   // the dragon companion (if on) may nudge which word comes next — already
   // validated against this pool by dragonBrain, double-checked here
   const words = wordsFor(locale, level)
-  const word = words.find((x) => x.w === override?.word) || drawFresh(`words:${locale}`, words, (x) => x.w)
+  const tweak = words.find((x) => x.w === override?.word)
+  const word = takeFresh(`words:${locale}`, words, tweak, (x) => x.w)
   const seq = locale === 'pt-PT' ? word.syl : word.w.split('')
   return { word, seq, chips: shuffle(seq) }
 }

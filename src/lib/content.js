@@ -98,6 +98,22 @@ export function drawFresh(key, pool, idOf = (x) => x) {
   return item
 }
 
+// GAM-00 / CMP-05: the companion's pick goes through the same bag. One equal
+// to the last item is refused (a normal draw instead); otherwise it is taken
+// out of the bag like a draw.
+export function takeFresh(key, pool, item, idOf = (x) => x) {
+  if (item === undefined || item === null) return drawFresh(key, pool, idOf)
+  const id = idOf(item)
+  const sig = pool.map(idOf).join('|')
+  const old = bags.get(key)
+  if (old && old.last === id) return drawFresh(key, pool, idOf)
+  const bag = old && old.sig === sig ? old : { sig, left: [], last: null }
+  bag.left = bag.left.filter((x) => idOf(x) !== id)
+  bag.last = id
+  bags.set(key, bag)
+  return item
+}
+
 // For rounds built from random parts (bead colours, group sizes): build again
 // while the result matches the last round of that key (a few tries at most).
 const lastLayouts = new Map()

@@ -5,7 +5,8 @@ All numbers are INHERITED from v0.1.0. In every scored game `ok` means right wit
 **GAM-00 (all games): no repeats.** A game never asks again what it asked in the round before. Each game
 draws its target (letter, word, treat and count, weather, odd-one-out category and intruder) from a shuffled
 bag that goes through the whole pool before anything comes back; a new bag never starts with the last item,
-also across a level change. Rounds built from random parts (bead pattern, the two groups) are built again if
+also across a level change. The dragon companion's tweak (a word, a count) goes through the same bag: one equal to the item
+before is refused and a normal draw is made instead. Rounds built from random parts (bead pattern, the two groups) are built again if
 they match the round before (Zapa, 2026-12-16: "it repeats a lot, sometimes the last request").
 
 | ID | Game (id) | Pillar · skill | Mechanic | By level |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { COUNTABLES, drawFresh, randInt, range } from '../lib/content.js'
+import { COUNTABLES, drawFresh, randInt, range, takeFresh } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
@@ -12,11 +12,10 @@ const EXTRA = { 1: [1, 2], 2: [1, 2], 3: [2, 3], 4: [2, 3] }
 
 function makeRound(level, override) {
   const [lo, hi] = LEVEL_RANGE[level] || LEVEL_RANGE[2]
-  let n = drawFresh('count-n', range(lo, hi))
-  // the dragon companion (if on) may pick N — validated against this range
-  if (override && Number.isInteger(override.n) && override.n >= lo && override.n <= hi) {
-    n = override.n
-  }
+  // the dragon companion (if on) may pick N — validated against this range,
+  // and like any draw it never repeats the N before (GAM-00)
+  const tweak = override && Number.isInteger(override.n) && override.n >= lo && override.n <= hi ? override.n : undefined
+  const n = takeFresh('count-n', range(lo, hi), tweak)
   const [elo, ehi] = EXTRA[level] || EXTRA[2]
   return { n, tray: n + randInt(elo, ehi), item: drawFresh('count-item', COUNTABLES) }
 }

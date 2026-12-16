@@ -9,11 +9,12 @@ import { getState } from './store.js'
 // Event shape (Nostr NIP-01 style, custom regular kind in the 1000-9999 range):
 //   kind: 3123
 //   tags: [ ["locale", "pt-PT"|"en-CA"], ["age_band", "3"|"4"|"5"],
-//           ["app_ver", "0.1.0"], ["mode", "practice"] ]
+//           ["app_ver", "0.0.1"], ["mode", "practice"] ]
 //   content: JSON { v: 1, rounds: [{skill, ok, ms, level}] }
 // No names, no free text, no stable identifier of any kind.
 
-export const APP_VER = '0.1.0'
+// mirror: version in package.json (unpublished, Zapa 2026-12-16)
+export const APP_VER = '0.0.1'
 export const BENCHMARK_KIND = 3123
 // The one place the benchmark relay URL goes. None is configured: publishing
 // waits for HARD FLAG HF-01, so this stays null until it is decided.

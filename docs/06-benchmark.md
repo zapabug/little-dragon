@@ -6,7 +6,7 @@ Building this is blocked on HARD FLAG HF-01 in planning.md (keys, children's dat
 ## Draft event (as received)
 
 - One Nostr-style event per finished session. Kind `3123` (custom regular kind).
-- Tags: `["locale", "pt-PT"|"en-CA"]`, `["age_band", "3"|"4"|"5"]`, `["app_ver", "0.1.0"]`, `["mode", "practice"]`.
+- Tags: `["locale", "pt-PT"|"en-CA"]`, `["age_band", "3"|"4"|"5"]`, `["app_ver", "0.0.1"]`, `["mode", "practice"]`.
 - Content: `{ "v": 1, "rounds": [{ "skill", "ok", "ms", "level" }] }`. No names, no free text, no stable identifier.
 - Planned: a fresh throwaway keypair per event, a write-gated relay, client-side aggregation with median or
   trimmed means.

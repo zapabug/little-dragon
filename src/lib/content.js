@@ -74,6 +74,42 @@ export function shuffle(arr) {
   return copy
 }
 
+// GAM-00: no game repeats the request it just made. drawFresh takes the next
+// item from a shuffled bag per key holding the pool's items not drawn yet; a
+// new bag never starts with the item drawn last. A changed pool (a new level)
+// starts a new bag but still avoids the last item.
+const bags = new Map()
+
+export function drawFresh(key, pool, idOf = (x) => x) {
+  if (!pool.length) return undefined
+  const sig = pool.map(idOf).join('|')
+  const old = bags.get(key)
+  const bag = old && old.sig === sig ? old : { sig, left: [], last: old ? old.last : null }
+  if (!bag.left.length) {
+    bag.left = shuffle(pool)
+    if (bag.left.length > 1 && idOf(bag.left[0]) === bag.last) bag.left.push(bag.left.shift())
+  }
+  const item = bag.left.shift()
+  bag.last = idOf(item)
+  bags.set(key, bag)
+  return item
+}
+
+// For rounds built from random parts (bead colours, group sizes): build again
+// while the result matches the last round of that key (a few tries at most).
+const lastLayouts = new Map()
+
+export function freshLayout(key, build, sigOf = (x) => JSON.stringify(x)) {
+  let round = build()
+  for (let i = 0; i < 8 && sigOf(round) === lastLayouts.get(key); i++) round = build()
+  lastLayouts.set(key, sigOf(round))
+  return round
+}
+
+export function range(lo, hi) {
+  return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
+}
+
 export function randInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1))
 }

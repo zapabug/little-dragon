@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { COUNTABLES, pick, randInt } from '../lib/content.js'
+import { COUNTABLES, drawFresh, freshLayout, randInt } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
 const LEVEL_RANGE = { 1: [1, 3], 2: [2, 5], 3: [3, 7], 4: [4, 9] }
 
 function makeRound(level) {
   const [lo, hi] = LEVEL_RANGE[level] || LEVEL_RANGE[2]
-  let a = randInt(lo, hi)
-  let b = randInt(lo, hi)
-  while (b === a) b = randInt(lo, hi)
-  return { a, b, item: pick(COUNTABLES) }
+  const sizes = freshLayout('more-less', () => {
+    const a = randInt(lo, hi)
+    let b = randInt(lo, hi)
+    while (b === a) b = randInt(lo, hi)
+    return { a, b }
+  })
+  return { ...sizes, item: drawFresh('more-item', COUNTABLES) }
 }
 
 // Two groups, tap the one with more. Comparison before symbols.

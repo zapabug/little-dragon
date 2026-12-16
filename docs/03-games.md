@@ -2,6 +2,12 @@
 
 All numbers are INHERITED from v0.1.0. In every scored game `ok` means right with no wrong tap (BEH-01).
 
+**GAM-00 (all games): no repeats.** A game never asks again what it asked in the round before. Each game
+draws its target (letter, word, treat and count, weather, odd-one-out category and intruder) from a shuffled
+bag that goes through the whole pool before anything comes back; a new bag never starts with the last item,
+also across a level change. Rounds built from random parts (bead pattern, the two groups) are built again if
+they match the round before (Zapa, 2026-12-16: "it repeats a lot, sometimes the last request").
+
 | ID | Game (id) | Pillar · skill | Mechanic | By level |
 | --- | --- | --- | --- | --- |
 | GAM-01 | Letter sounds (`letter-sounds`) | Reading · `read.letter` | A letter is spoken, and once more 4 s later if the child has not tapped yet; the child taps it among 3 cards. | Pool = the first 6 / 10 / 15 / all letters of the locale's letter list (`letters` in `i18n.js`). en-CA: the alphabet, a–z. pt-PT: a teaching order, vowels and early consonants first: a m e i u o p s t c b d f g r v z (17 letters; h j k l n q w x y are not in it, OPEN-10). |

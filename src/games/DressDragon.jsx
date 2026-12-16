@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { WEATHERS, pick, shuffle } from '../lib/content.js'
+import { WEATHERS, drawFresh, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
@@ -10,7 +10,7 @@ const GEARS = ['glasses', 'umbrella', 'scarf']
 // Creative pillar — never scored, no attempts recorded. The dragon dresses
 // for the weather; any choice gets a reaction, the right one gets a party.
 export default function DressDragon({ locale, t, onDone }) {
-  const [round] = useState(() => ({ weather: pick(WEATHERS), options: shuffle(GEARS) }))
+  const [round] = useState(() => ({ weather: drawFresh('weather', WEATHERS, (w) => w.k), options: shuffle(GEARS) }))
   const [worn, setWorn] = useState(null)
   const [done, setDone] = useState(false)
   const later = useTimeout()

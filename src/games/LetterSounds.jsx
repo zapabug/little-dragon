@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { dict } from '../lib/i18n.js'
-import { pick, sample, shuffle } from '../lib/content.js'
+import { drawFresh, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
 // GAM-01: the letter is said again once, REPEAT_MS later, if nothing was tapped
@@ -15,7 +15,7 @@ function levelPool(locale, level) {
 
 function makeRound(locale, level) {
   const pool = levelPool(locale, level)
-  const target = pick(pool)
+  const target = drawFresh(`letters:${locale}`, pool)
   const others = sample(pool.filter((l) => l !== target), 2)
   return { target, options: shuffle([target, ...others]) }
 }

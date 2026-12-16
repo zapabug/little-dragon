@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { PATTERN_COLORS, sample, shuffle } from '../lib/content.js'
+import { PATTERN_COLORS, freshLayout, sample, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
@@ -27,7 +27,7 @@ function makeRound(level) {
 
 // Stealth-assessment classic: "what comes next?" as a bead necklace.
 export default function PatternBeads({ locale, t, level, onDone }) {
-  const [round] = useState(() => makeRound(level))
+  const [round] = useState(() => freshLayout('pattern', () => makeRound(level), (r) => r.shown.join() + r.answer))
   const [wrong, setWrong] = useState(0)
   const [placed, setPlaced] = useState(false)
   const [shakeOpt, setShakeOpt] = useState(null)

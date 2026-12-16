@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { ODD_CATS, pick, sample, shuffle } from '../lib/content.js'
+import { ODD_CATS, drawFresh, freshLayout, pick, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
 const MAIN_CATS = ['animals', 'sky', 'plants']
 
 function makeRound() {
-  const main = pick(MAIN_CATS)
+  return freshLayout('odd', buildRound, (r) => r.main + ':' + r.odd)
+}
+
+function buildRound() {
+  const main = drawFresh('odd-main', MAIN_CATS)
   const items = sample(ODD_CATS[main], 3)
   const intruderCat = pick(Object.keys(ODD_CATS).filter((c) => c !== main))
   const odd = pick(ODD_CATS[intruderCat])
-  return { odd, options: shuffle([...items, odd]) }
+  return { main, odd, options: shuffle([...items, odd]) }
 }
 
 // Odd one out: three friends and one visitor that doesn't belong.

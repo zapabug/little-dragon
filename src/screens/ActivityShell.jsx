@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { recordRound, adaptLevel, levelFor, addStarOnly, bumpSessionRound, useApp } from '../lib/store.js'
+import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
 import { sfx, speak, useSpokenText } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
@@ -8,6 +8,7 @@ import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
 import Confetti from '../components/Confetti.jsx'
+import LevelPath, { SetDots } from '../components/LevelPath.jsx'
 
 import LetterSounds from '../games/LetterSounds.jsx'
 import WordBuilder from '../games/WordBuilder.jsx'
@@ -49,6 +50,10 @@ export default function ActivityShell({ id, onExit }) {
   const [celebrate, setCelebrate] = useState(0)
   const [bubble, setBubble] = useState('')
   const [ready, setReady] = useState(false) // false while the first-round greet is spoken
+  // BEH-16: rounds are played in sets; `finished` holds the level change once a set ends
+  const setRef = useRef({ played: 0, clean: 0 })
+  const [setPlayed, setSetPlayed] = useState(0)
+  const [finished, setFinished] = useState(null)
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
   const later = useTimeout()
@@ -98,7 +103,6 @@ export default function ActivityShell({ id, onExit }) {
           level: levelFor(skill),
           taps: meta.taps ?? null,
         })
-        adaptLevel(skill)
       } else {
         addStarOnly()
       }
@@ -111,12 +115,36 @@ export default function ActivityShell({ id, onExit }) {
         speak(en.cheer, locale)
       }
       setCelebrate((c) => c + 1)
+      const pause = en && en.cheer ? 2000 : 1100
+      const set = setRef.current
+      set.played += 1
+      if (ok) set.clean += 1
+      setSetPlayed(set.played)
+      if (set.played >= SET_ROUNDS) {
+        const change = skill ? finishSet(skill, set.clean) : 0
+        later(() => {
+          const line = change > 0 ? `${t.setDone} ${t.levelUp}` : t.setDone
+          setFinished({ change })
+          setBubble(line)
+          speak(line, locale)
+        }, pause)
+        return
+      }
       later(() => {
         setRound((r) => r + 1)
-      }, en && en.cheer ? 2000 : 1100)
+      }, pause)
     },
-    [skill, locale, later],
+    [skill, locale, later, t],
   )
+
+  function nextSet() {
+    sfx.tap()
+    setRef.current = { played: 0, clean: 0 }
+    setSetPlayed(0)
+    setFinished(null)
+    setBubble('')
+    setRound((r) => r + 1)
+  }
 
   const override = planRef.current ? planRef.current.tweak : null
   const spoken = useSpokenText()
@@ -127,12 +155,29 @@ export default function ActivityShell({ id, onExit }) {
         <button className="round-btn" onClick={() => { sfx.tap(); onExit() }} aria-label={t.back}>
           <Icon name="arrowLeft" size={28} />
         </button>
+        <span className="set-progress">
+          {skill ? <LevelPath level={level} /> : null}
+          <SetDots played={setPlayed} total={SET_ROUNDS} />
+        </span>
       </div>
       <div className="companion">
         <Dragon size={54} />
         {bubble ? <span className={`bubble ${spoken === bubble ? 'speaking' : ''}`}>{bubble}</span> : null}
       </div>
-      {ready ? (
+      {finished ? (
+        <div className="game set-done">
+          <Dragon size={150} />
+          {skill ? <LevelPath level={level} big up={finished.change > 0} /> : null}
+          <div className="set-done-actions">
+            <button className="round-btn big" onClick={() => { sfx.tap(); onExit() }} aria-label={t.back}>
+              <Icon name="arrowLeft" size={40} />
+            </button>
+            <button className="play-btn" onClick={nextSet} aria-label={t.playAgain}>
+              <Icon name="play" size={96} />
+            </button>
+          </div>
+        </div>
+      ) : ready ? (
         <Game key={round} locale={locale} t={t} level={level} override={override} onDone={handleDone} />
       ) : (
         <div className="game" />

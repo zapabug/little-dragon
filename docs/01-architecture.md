@@ -22,7 +22,7 @@
 | `src/lib/useTimeout.js` | `useTimeout()`: handler timers cleared on unmount (game completion, next round) |
 | `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
 | `src/games/` | The 7 mini-games (docs/03) |
-| `src/components/` | Dragon mascot, `Icons.jsx` (all SVG art), Confetti, HoldButton |
+| `src/components/` | Dragon mascot, `Icons.jsx` (all SVG art), Confetti, HoldButton, LevelPath (level stones and set dots, BEH-16) |
 | `src/styles.css` | The single global stylesheet; design tokens in `:root` |
 
 ## Navigation

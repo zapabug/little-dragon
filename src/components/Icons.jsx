@@ -367,6 +367,14 @@ const ART = {
       </g>,
       s,
     ),
+  play: (s) =>
+    svg(
+      <g>
+        <circle cx="32" cy="32" r="27" fill="#7cc26b" stroke="#5aa64e" strokeWidth="3" />
+        <polygon points="26,19 47,32 26,45" fill="#fff" strokeLinejoin="round" />
+      </g>,
+      s,
+    ),
   letterTile: (s) =>
     svg(
       <g>

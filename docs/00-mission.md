@@ -21,7 +21,7 @@ Thinking Skills) and one unscored creative game. A dragon mascot hosts everythin
 | --- | --- |
 | MIS-01 | The child never sees a number: no scores, no timers, no fail states. A wrong tap gets a soft sound and the child tries again. Two exceptions: the star total on the home screen, which works like a level (Zapa, 2026-12-15), and numerals in the math games, where reading numbers is part of the skill (Zapa, 2026-12-16). |
 | MIS-02 | Wordless kid UI. Every kid-facing prompt is spoken by the device's speech engine and illustrated with inline SVG. Written words appear only where they serve the learning: letters and syllables in the games, and the dragon's speech bubble, which shows the line it speaks (Zapa, 2026-12-15: the app is about letters and phonics). The app ships no image or audio files. |
-| MIS-03 | Stealth assessment. Difficulty adapts invisibly per skill. Nothing looks like a quiz, a test page or an IQ test. |
+| MIS-03 | Stealth assessment. Nothing looks like a quiz, a test page or an IQ test, and there are no scores. Difficulty adapts per skill; the child sees it only as a path of four stones (Zapa, 2026-12-16: games must complete and show levels). |
 | MIS-04 | Local only. Mastery is computed on the device from play. No accounts, no analytics, no network calls at runtime, except the opt-in companion: its code import and its model download (docs/05, HF-02). |
 | MIS-05 | Parent-facing language is warm. Progress shows as bands (Building / Growing / Secure), never as ranks or "below average". |
 | MIS-06 | Play time is capped. After 15 minutes the dragon gets sleepy and play pauses; a parent can grant 5 more minutes. |

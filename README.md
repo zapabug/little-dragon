@@ -56,8 +56,8 @@ The app is a pure static frontend — pick any static host:
 - **Wordless kid UI** — every prompt is spoken with the device's built-in
   speech engine (`speechSynthesis`, pt-PT / en-CA voice when available) and
   illustrated with inline SVG. Zero audio/image assets to ship.
-- **Stealth assessment** — difficulty adapts invisibly (levels 1–4 per skill:
-  3 clean rounds → step up, 2 rough ones → ease off). No quizzes, no test
+- **Stealth assessment** — difficulty adapts per skill (levels 1–4, shown to the
+  child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off). No quizzes, no test
   pages, nothing that looks like an IQ test.
 - **Wind-down** — after 15 minutes of play the dragon gets sleepy and play
   pauses for the day; parents can grant +5 minutes via hold.

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { wordsFor, pick, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
+
+// GAM-02: hovering says the same piece at most once every HOVER_GAP_MS
+const HOVER_GAP_MS = 4000
 
 function makeRound(locale, level, override) {
   // the dragon companion (if on) may nudge which word comes next — already
@@ -22,6 +25,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
   const [done, setDone] = useState(false)
   const [shakeChip, setShakeChip] = useState(null)
   const later = useTimeout()
+  const lastHover = useRef({}) // chip index -> when hover last spoke it
 
   useEffect(() => {
     const id = setTimeout(() => speak(round.word.w, locale), 350)
@@ -30,8 +34,11 @@ export default function WordBuilder({ locale, level, override, onDone }) {
 
   // GAM-02: a child who cannot read yet hears every piece, on a tap (right or
   // wrong) and on mouse or pen hover
-  function hoverChip(e, chip) {
+  function hoverChip(e, chip, idx) {
     if (done || e.pointerType === 'touch') return
+    const now = Date.now()
+    if (now - (lastHover.current[idx] || 0) < HOVER_GAP_MS) return
+    lastHover.current[idx] = now
     speak(chip, locale)
   }
 
@@ -79,7 +86,7 @@ export default function WordBuilder({ locale, level, override, onDone }) {
             key={`${chip}-${i}`}
             className={`chip ${placed.includes(i) ? 'used' : ''} ${shakeChip === i ? 'shake' : ''}`}
             onClick={() => tapChip(chip, i)}
-            onPointerEnter={(e) => hoverChip(e, chip)}
+            onPointerEnter={(e) => hoverChip(e, chip, i)}
             disabled={placed.includes(i) || done}
           >
             {chip}

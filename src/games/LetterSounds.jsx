@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
 import { dict } from '../lib/i18n.js'
 import { pick, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
+
+// GAM-01: the letter is said again once, REPEAT_MS later, if nothing was tapped
+const REPEAT_MS = 4000
 
 function levelPool(locale, level) {
   const letters = dict(locale).letters
@@ -23,16 +26,20 @@ export default function LetterSounds({ locale, level, onDone }) {
   const [wrong, setWrong] = useState(0)
   const [done, setDone] = useState(false)
   const [shakeIdx, setShakeIdx] = useState(null)
+  const tapped = useRef(false)
 
   useEffect(() => {
     const say = () => speak(round.target, locale)
     say()
-    const id = setTimeout(say, 1100) // repeat once — single letters are short
+    const id = setTimeout(() => {
+      if (!tapped.current) say()
+    }, REPEAT_MS)
     return () => clearTimeout(id)
   }, [round, locale])
 
   function tap(letter, idx) {
     if (done) return
+    tapped.current = true
     if (letter === round.target) {
       setDone(true)
       onDone(wrong === 0, { taps: wrong + 1 })

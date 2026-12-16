@@ -17,6 +17,11 @@ import PatternBeads from '../games/PatternBeads.jsx'
 import OddOneOut from '../games/OddOneOut.jsx'
 import DressDragon from '../games/DressDragon.jsx'
 
+// BEH-14: the game starts GREET_PAUSE_MS after the greet was spoken, or after
+// GREET_MAX_MS if the speech engine never reports the end
+const GREET_PAUSE_MS = 800
+const GREET_MAX_MS = 4000
+
 const GAME_COMPONENTS = {
   'letter-sounds': LetterSounds,
   'word-builder': WordBuilder,
@@ -43,6 +48,7 @@ export default function ActivityShell({ id, onExit }) {
   const [round, setRound] = useState(0)
   const [celebrate, setCelebrate] = useState(0)
   const [bubble, setBubble] = useState('')
+  const [ready, setReady] = useState(false) // false while the first-round greet is spoken
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
   const later = useTimeout()
@@ -54,16 +60,24 @@ export default function ActivityShell({ id, onExit }) {
   useEffect(() => {
     startedAt.current = Date.now()
     planRef.current = null
-    // scripted greet on the first round; the game's own prompt may cut it
-    // (speak() cancels), see BEH-14
+    // scripted greet on the first round; the game waits until it has been
+    // spoken (BEH-14), and the round's time counts from when the game appears
+    let alive = true
     const sync = quickPlan({ locale, roundNo: round })
     if (sync.greet) {
       setBubble(sync.greet)
-      speak(sync.greet, locale)
+      setReady(false)
+      const start = () => {
+        if (!alive) return
+        startedAt.current = Date.now()
+        setReady(true)
+      }
+      speak(sync.greet, locale, { onEnd: () => alive && later(start, GREET_PAUSE_MS) })
+      later(start, GREET_MAX_MS)
     } else {
       setBubble('')
+      setReady(true)
     }
-    let alive = true
     if (companionWanted()) {
       enrich({ game: id, locale, level: levelRef.current }).then((en) => {
         if (alive) planRef.current = en
@@ -117,7 +131,11 @@ export default function ActivityShell({ id, onExit }) {
         <Dragon size={54} />
         {bubble ? <span className="bubble">{bubble}</span> : null}
       </div>
-      <Game key={round} locale={locale} t={t} level={level} override={override} onDone={handleDone} />
+      {ready ? (
+        <Game key={round} locale={locale} t={t} level={level} override={override} onDone={handleDone} />
+      ) : (
+        <div className="game" />
+      )}
       <Confetti burstKey={celebrate ? `c${celebrate}` : ''} />
     </div>
   )

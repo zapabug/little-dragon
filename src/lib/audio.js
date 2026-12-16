@@ -66,7 +66,7 @@ function pickVoice(lang) {
     const want = lang.toLowerCase()
     const base = want.slice(0, 2)
     const allowed = (v) => !(want === 'pt-pt' && tag(v) === 'pt-br')
-    const byTag = (t) => voices.find((v) => tag(v) === t.toLowerCase())
+    const byTag = (wanted) => voices.find((v) => tag(v) === wanted.toLowerCase())
     return (
       byTag(want) ||
       (CLOSEST[lang] || []).map(byTag).find(Boolean) ||
@@ -78,9 +78,18 @@ function pickVoice(lang) {
   }
 }
 
-export function speak(text, locale = 'pt-PT') {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-  if (!getState().soundOn || !text) return
+// The utterance being spoken. Chrome can drop an utterance's events when
+// nothing references it, so it is kept here until it ends.
+let liveUtterance = null
+
+// onEnd runs once the line has been spoken, interrupted or failed, and right
+// away (next tick) when nothing is spoken at all (sound off, no engine).
+export function speak(text, locale = 'pt-PT', { onEnd } = {}) {
+  const later = () => {
+    if (onEnd) setTimeout(onEnd, 0)
+  }
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return later()
+  if (!getState().soundOn || !text) return later()
   try {
     const u = new SpeechSynthesisUtterance(text)
     u.lang = locale
@@ -88,9 +97,19 @@ export function speak(text, locale = 'pt-PT') {
     if (v) u.voice = v
     u.rate = 0.85
     u.pitch = 1.05
+    let ended = false
+    const finish = () => {
+      if (ended) return
+      ended = true
+      if (liveUtterance === u) liveUtterance = null
+      if (onEnd) onEnd()
+    }
+    u.onend = finish
+    u.onerror = finish
     window.speechSynthesis.cancel()
+    liveUtterance = u
     window.speechSynthesis.speak(u)
   } catch {
-    /* no-op */
+    later()
   }
 }

@@ -31,16 +31,21 @@ export default function App() {
   }, [locale])
 
   // re-render when the session reaches its cap, so the wind-down overlay shows
-  // on time; timers can stall while the page is hidden, so check on return too
+  // on time; timers can stall while the page is hidden, so check on return too.
+  // On return, a session left open for over 3 h is dropped as well (BEH-09).
   const capAt = app.openSession ? sessionCapAt() : null
   useEffect(() => {
     if (capAt == null) return
     const rerender = () => setTick((x) => x + 1)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') ensureSession()
+      rerender()
+    }
     const id = setTimeout(rerender, Math.max(0, capAt - Date.now()))
-    document.addEventListener('visibilitychange', rerender)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       clearTimeout(id)
-      document.removeEventListener('visibilitychange', rerender)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [capAt])
 

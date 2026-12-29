@@ -79,6 +79,18 @@ relay had none), so the parent's look before download is the only gate.
 - Login is optional, for parents only, in the Parent Zone, and never remembered: Amber approves each publish (NAP-20).
 - No protection against fake ratings.
 
+### Parked (2026-12-29): the rating system needs a vibe-therapist session first
+
+Zapa: "the goal is to build a rating system age and fun, fun is measured by total game play vs other apps or parent
+rating". Nothing gets built before that session. To settle there:
+
+- Fun from play time: a game's share of the child's total time, a parent's rating, or both. The time is on the
+  device only; sharing it with others would send a child's play data out (HF-01).
+- Age: how a parent says it (little ones, bigger kids, teens).
+- Whether existing likes order the catalog meanwhile. Found on 5 relays for the 267 listings on 2026-12-29: 112
+  likes (kind 7) from 16 people on 71 games, 16 comments, 18 zaps. 375 labels (kind 1985) come from one account.
+  So likes can order a part of the list, are few, and say nothing about age or children.
+
 ## Playing together (2026-12-29, a later feat)
 
 - Over Bluetooth, or over the internet if a parent allows it. Friends match four animals; no names.

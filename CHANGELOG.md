@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.2 — 2026-12-29
+
+**In development.**
 
 - Three more games: Number Pods, Duck Duck Duel and Winnie Golf.
 - Parents can find more games in the parent view, add them, update them and remove them. They play offline, in a

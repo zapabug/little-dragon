@@ -17,6 +17,15 @@ function audioCtx() {
   return ctx
 }
 
+// quiet while the app is in the background
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return
+    if (document.hidden) ctx.suspend().catch(() => {})
+    else ctx.resume().catch(() => {})
+  })
+}
+
 function tone(freq, start, dur, type = 'sine', gain = 0.16) {
   const ac = audioCtx()
   if (!ac) return
@@ -73,6 +82,16 @@ function loadClip(url) {
   return load
 }
 
+// Sounds are stopped while a screen closes: an error there would take the
+// whole page down, so it never gets out
+function halt(src, when = 0) {
+  try {
+    src.stop(when)
+  } catch {
+    /* it was not playing */
+  }
+}
+
 // GAM-07: the sound of a place, looped until the returned function is called
 export function playPlace(name) {
   if (!getState().soundOn || !audioCtx()) return () => {}
@@ -89,7 +108,7 @@ export function playPlace(name) {
       src.start()
       stop = () => {
         g.gain.setTargetAtTime(0, ctx.currentTime, 0.15)
-        src.stop(ctx.currentTime + 0.8)
+        halt(src, ctx.currentTime + 0.8)
       }
     })
     .catch(() => {})
@@ -277,7 +296,7 @@ function say(text, clip, locale, { onStart, onWord, onEnd }) {
     src.onended = () => end(true)
     me.stop = () => {
       src.onended = null
-      src.stop()
+      halt(src)
       end(false)
     }
     src.start()

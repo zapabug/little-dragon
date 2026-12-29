@@ -1,5 +1,7 @@
 # Little Dragon · Dragãozinho 🐉
 
+> **In development.** An early test version: things change and break.
+
 **Aprender brincando / Learning through play** — a preschool app (ages 3–5) for
 **pt-PT and en-CA** families. Three scored pillars (Reading, Math, Thinking
 Skills) plus an unscored creative game. Fun learning games with no ads and
@@ -38,6 +40,16 @@ The app is a pure static frontend — pick any static host:
 
 > Use HTTPS in production: browsers expose speech-synthesis voices and audio
 > only on secure contexts (localhost and https).
+
+## Android app
+
+`android/` is a small shell around the same web app, with every file inside it and no permissions. Releases:
+`RELEASING.md`.
+
+## Voices and pictures
+
+The voices were made with [kokoro_tts_eu_pt](https://huggingface.co/logus2k/kokoro_tts_eu_pt) and
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), the pictures with FLUX.2 Klein 4B; all three are Apache-2.0.
 
 ## What's inside
 
@@ -142,4 +154,4 @@ src/
   activities in `src/games/` + a registry entry in `src/lib/games.js`.
 - Community relay + aggregation for the benchmark layer (consent-gated).
 - PWA offline support, more words/patterns per level, ages 6–7 and 8–10 packs.
-- Android/iOS packaging via Capacitor when the web version settles.
+- iOS packaging.

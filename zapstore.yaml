@@ -1,0 +1,36 @@
+# Zapstore listing for Little Dragon. Published with the `zapstore` wrapper through zapa's bunker;
+# no keys in this file. See RELEASING.md.
+name: Little Dragon (in development)
+summary: "IN DEVELOPMENT: early test version. Learning games for ages 3-5, in Portuguese and English."
+description: |
+  **This app is still being made.** It is a first test version: games will change, things may break,
+  and an update may reset progress. Tell us what your child thinks!
+
+  Little Dragon (Dragãozinho) is a set of learning games for ages 3 to 5, in European Portuguese and
+  English, spoken out loud so a child who can't read yet can play.
+
+  - Letters, first sounds and building words
+  - Counting, more or less, adding and taking away
+  - Patterns, odd one out, and dressing the dragon for the place you hear
+  - It gets harder, then a bit easier, then harder again, and a mistake shows how to do it
+
+  For parents: see which games are played most, switch games off, or keep the fun ones closed until
+  a learning game is done. No grades.
+
+  No ads, no account, no tracking. The app has no permissions at all, not even the internet.
+tags:
+  - education
+  - kids
+  - game
+  - offline
+  - portuguese
+icon: ./store/icon.png
+images:
+  - ./store/1-home.png
+  - ./store/2-words.png
+  - ./store/3-mirror.png
+  - ./store/4-dress.png
+  - ./store/5-parents.png
+release_notes: ./CHANGELOG.md
+# The signed APK (scripts/sign-release.sh writes it); `zapstore check` verifies it.
+release_source: ./android/app/build/outputs/apk/release/app-release-signed.apk

@@ -8,21 +8,34 @@
 
 Little Dragon / Dragãozinho is a learning-through-play web app for preschoolers (ages 3–5), in
 European Portuguese (pt-PT) and Canadian English (en-CA). There are three scored pillars (Reading, Math,
-Thinking Skills) and one unscored creative game. A dragon mascot hosts everything.
+Thinking Skills) and one unscored creative game. A dragon mascot hosts everything. Next to the built-in
+games, a parent can add napplets (`feat-napplet-games.md`, not built yet).
+
+## Why
+
+Ad-filled kids' games stop the fun and trick kids into downloading ten more. Little Dragon gives them
+learning games that are really fun, with nothing in the way, and a parent knows the kid is playing. It is
+step two after BabyFort, a home screen with only the apps a parent chose, a PIN and daily time limits.
+Little Dragon doesn't rebuild those locks or limits, and it also works without BabyFort.
 
 ## Who
 
-- **The child** plays. They see a dragon, games and stars, and never see a test.
+- **The child** plays. They see a dragon, games and stars.
 - **The parent** sets things up and reads progress in the Parent Zone, behind a gate.
 
-## Guiding principles
+## Rules
 
-| ID | Principle |
+Zapa's rules, 2026-12-29. They replace the principles that came with the received code (no scores, no fail
+states, wordless screens, nothing over the network), which were the previous author's guidelines.
+
+| ID | Rule |
 | --- | --- |
-| MIS-01 | The child never sees a number: no scores, no timers, no fail states. A wrong tap gets a soft sound and the child tries again. Two exceptions: the star total on the home screen, which works like a level (Zapa, 2026-12-15), and numerals in the math games, where reading numbers is part of the skill (Zapa, 2026-12-16). |
-| MIS-02 | Wordless kid UI. Every kid-facing prompt is spoken by the device's speech engine and illustrated: words, treats and items with pictures generated locally (FLUX.2 Klein 4B, Apache-2.0; `tools/pics`) and bundled with the app as small WebP files (Zapa, 2026-12-16: "generate, but not the sticker style"); the dragon, the dress-up game and the interface with inline SVG. Written words appear only where they serve the learning: letters and syllables in the games, and the dragon's speech bubble, which shows the line it speaks (Zapa, 2026-12-15: the app is about letters and phonics). Nothing is fetched at runtime, and the app ships no audio files. |
-| MIS-03 | Stealth assessment. Nothing looks like a quiz, a test page or an IQ test, and there are no scores. Difficulty adapts per skill; the child sees it only as a path of four stones (Zapa, 2026-12-16: games must complete and show levels). |
-| MIS-04 | Local only. Mastery is computed on the device from play. No accounts, no analytics, no network calls at runtime, except the opt-in companion: its code import and its model download (docs/05, HF-02). |
-| MIS-05 | Parent-facing language is warm. Progress shows as bands (Building / Growing / Secure), never as ranks or "below average". |
-| MIS-06 | Play time is capped. After 15 minutes the dragon gets sleepy and play pauses; a parent can grant 5 more minutes. |
-| MIS-07 | The parent area is toddler-proof: you enter by press-and-hold, not by tapping. |
+| MIS-01 | Games can have scores, winners, losers and negative scores. Each game sets its own. |
+| MIS-02 | Games may use written words, menus and cards. The built-in games also speak every prompt, because their players can't read yet, and use pictures generated locally (`tools/pics`) and inline SVG. |
+| MIS-03 | No ads, pop-ups, chat, profiles or feeds. Not a full Nostr client. |
+| MIS-04 | Games run on the device, offline, with no account. The app goes online only for what a parent chose in the parent view: finding and downloading games, publishing ratings, the optional parent login, internet play, and the companion (docs/05, HF-02). |
+| MIS-05 | Parent-facing language is warm. Progress shows as bands (Building / Growing / Secure). |
+| MIS-06 | Daily time limits are BabyFort's job. Progress is saved all the time, because BabyFort closes the app when time is up. The built-in 15-minute wind-down (BEH-10) is current behaviour, not a rule. |
+| MIS-07 | The parent view opens by press-and-hold, not by a tap. |
+| MIS-08 | Nothing a child taps leaves the app or installs anything. |
+| MIS-09 | Only a parent publishes, from the parent view. A child can propose (for example a rating); the proposal stays on the device until a parent publishes it. |

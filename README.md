@@ -2,9 +2,9 @@
 
 **Aprender brincando / Learning through play** — a preschool app (ages 3–5) for
 **pt-PT and en-CA** families. Three scored pillars (Reading, Math, Thinking
-Skills) plus an unscored creative game. The child never sees a number: no
-scores, no timers, no fail states — just a dragon, games, and stars. All the
-mastery data lives in the **Parent Zone**, computed locally from play.
+Skills) plus an unscored creative game. Fun learning games with no ads and
+nothing in the way. All the mastery data lives in the **Parent Zone**, computed
+locally from play.
 
 Built with **Vite + React**. No other runtime dependencies. The production
 build is a static bundle you can deploy anywhere.
@@ -51,16 +51,15 @@ The app is a pure static frontend — pick any static host:
 | Thinking | Odd one out (categories) | `think.odd` |
 | Creative | Dress the dragon for the weather | *unscored, by design* |
 
-### Design rules baked into the code
+### How the built-in games work
 
-- **Wordless kid UI** — every prompt is spoken with the device's built-in
+- **Spoken prompts** — every prompt is spoken with the device's built-in
   speech engine (`speechSynthesis`, pt-PT / en-CA voice when available) and
   illustrated: words, treats and items with pictures generated locally
   (`tools/pics`, bundled as small WebP files), the dragon and the interface
   with inline SVG. No audio files; nothing is fetched at runtime.
-- **Stealth assessment** — difficulty adapts per skill (levels 1–4, shown to the
-  child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off). No quizzes, no test
-  pages, nothing that looks like an IQ test.
+- **Adaptive levels** — difficulty adapts per skill (levels 1–4, shown to the
+  child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off).
 - **Wind-down** — after 15 minutes of play the dragon gets sleepy and play
   pauses for the day; parents can grant +5 minutes via hold.
 - **Parent gate** — the settings area is a 1.5 s press-and-hold, toddler-proof.

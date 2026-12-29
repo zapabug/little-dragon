@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { ODD_CATS, ODD_CLOSE, drawFresh, freshLayout, sample, shuffle } from '../lib/content.js'
+import { ODD_CATS, ODD_CLOSE, drawFresh, freshLayout, lastDrawn, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
 // GAM-06: which categories can be the main one, and how many of it are shown
@@ -9,22 +9,27 @@ const LEVELS = {
   3: { mains: ['animals', 'plants', 'ride'], same: 4 },
 }
 
-// GAM-00: the main picture or category and the intruder come from bags, never
-// the ones from the round before
+const ITEMS = Object.values(ODD_CATS).flat()
+
+// GAM-00: one bag of intruders for all categories and levels, so none comes
+// back soon; the main picture or category comes from a bag too
+const drawOdd = (allowed) => drawFresh('odd-intruder', ITEMS, (x) => x, (x) => allowed.includes(x))
+
 function buildRound(level) {
   if (level === 4) {
-    const { k, group, odd: outsiders } = drawFresh('odd-close', ODD_CLOSE, (x) => x.k)
-    return { items: sample(group, 3), odd: drawFresh(`odd-close:${k}`, outsiders) }
+    const fresh = (g) => g.odd.some((x) => x !== lastDrawn('odd-intruder'))
+    const { group, odd: outsiders } = drawFresh('odd-close', ODD_CLOSE, (x) => x.k, fresh)
+    return { items: sample(group, 3), odd: drawOdd(outsiders) }
   }
-  const outside = (cat) => Object.keys(ODD_CATS).filter((c) => c !== cat).flatMap((c) => ODD_CATS[c])
+  const outside = (cat) => ITEMS.filter((x) => !ODD_CATS[cat].includes(x))
   if (level === 1) {
     const cat = drawFresh('odd-main', Object.keys(ODD_CATS))
     const same = drawFresh(`odd-same:${cat}`, ODD_CATS[cat])
-    return { items: [same, same, same], odd: drawFresh('odd-intruder', outside(cat)) }
+    return { items: [same, same, same], odd: drawOdd(outside(cat)) }
   }
   const { mains, same } = LEVELS[level] || LEVELS[2]
   const main = drawFresh('odd-main', mains)
-  return { items: sample(ODD_CATS[main], same), odd: drawFresh('odd-intruder', outside(main)) }
+  return { items: sample(ODD_CATS[main], same), odd: drawOdd(outside(main)) }
 }
 
 function makeRound(level) {

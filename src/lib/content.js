@@ -127,7 +127,8 @@ export function shuffle(arr) {
 // starts a new bag but still avoids the last item.
 const bags = new Map()
 
-export function drawFresh(key, pool, idOf = (x) => x) {
+// `allow` limits this draw to part of the pool; the rest stays in the bag.
+export function drawFresh(key, pool, idOf = (x) => x, allow = () => true) {
   if (!pool.length) return undefined
   const sig = pool.map(idOf).join('|')
   const old = bags.get(key)
@@ -136,10 +137,22 @@ export function drawFresh(key, pool, idOf = (x) => x) {
     bag.left = shuffle(pool)
     if (bag.left.length > 1 && idOf(bag.left[0]) === bag.last) bag.left.push(bag.left.shift())
   }
-  const item = bag.left.shift()
+  let i = bag.left.findIndex(allow)
+  if (i < 0) {
+    // nothing allowed is left: put a fresh round of the pool behind the rest
+    bag.left.push(...shuffle(pool))
+    i = bag.left.findIndex((x) => allow(x) && idOf(x) !== bag.last)
+    if (i < 0) i = bag.left.findIndex(allow)
+  }
+  const [item] = bag.left.splice(i, 1)
   bag.last = idOf(item)
   bags.set(key, bag)
   return item
+}
+
+export function lastDrawn(key) {
+  const bag = bags.get(key)
+  return bag ? bag.last : null
 }
 
 // GAM-00 / CMP-05: the companion's pick goes through the same bag. One equal

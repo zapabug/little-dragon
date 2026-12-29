@@ -3,8 +3,8 @@
 **Aprender brincando / Learning through play** — a preschool app (ages 3–5) for
 **pt-PT and en-CA** families. Three scored pillars (Reading, Math, Thinking
 Skills) plus an unscored creative game. Fun learning games with no ads and
-nothing in the way. All the mastery data lives in the **Parent Zone**, computed
-locally from play.
+nothing in the way. The **Parent Zone** keeps
+its data on the device.
 
 Built with **Vite + React**. No other runtime dependencies. The production
 build is a static bundle you can deploy anywhere.

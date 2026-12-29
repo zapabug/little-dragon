@@ -22,6 +22,8 @@ Zapa, 2026-12-16: "making games downloadable and searchable in parent view".
 | Which games a parent can find | The full napplet listings, not only those tagged `little-dragon` (2026-12-29). The parent sees the title, icon and description before downloading. That choice is the gate. |
 | When the app goes online | Only for what a parent chose in the Parent Zone: catalog search, download, the update check when it opens, publishing ratings, the optional login, and internet play if the parent allows it. |
 | Game rules | Napplets can have scores, winners, losers, negative scores and written menus. Nothing is cut down to fit (2026-12-29). |
+| Progress | Time played per game, in the parent view. No grading (2026-12-29). |
+| Learn first | A parent toggle grays out chosen games until a learning game or set has been played (docs/04 PAR-10, 2026-12-29). |
 | Publishing | Only a parent publishes, from the Parent Zone. A child can propose; the proposal waits on the device for the parent (2026-12-29). |
 | The built-in games | They stay built in, together with Zapa's own games. A parent can switch each one off (2026-12-29). |
 | Number Pods' moves and cogs | Stats for the parent viewer, which needs its own spec (see `feat-skill-check.md`). |

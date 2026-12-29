@@ -21,7 +21,7 @@ Little Dragon doesn't rebuild those locks or limits, and it also works without B
 ## Who
 
 - **The child** plays. They see a dragon, games and stars.
-- **The parent** sets things up and reads progress in the Parent Zone, behind a gate.
+- **The parent** sets things up and sees which games get played in the Parent Zone, behind a gate.
 
 ## Rules
 
@@ -34,8 +34,9 @@ states, wordless screens, nothing over the network), which were the previous aut
 | MIS-02 | Games may use written words, menus and cards. The built-in games also speak every prompt, because their players can't read yet, and use pictures generated locally (`tools/pics`) and inline SVG. |
 | MIS-03 | No ads, pop-ups, chat, profiles or feeds. Not a full Nostr client. |
 | MIS-04 | Games run on the device, offline, with no account. The app goes online only for what a parent chose in the parent view: finding and downloading games, publishing ratings, the optional parent login, internet play, and the companion (docs/05, HF-02). |
-| MIS-05 | Parent-facing language is warm. Progress shows as bands (Building / Growing / Secure). |
-| MIS-06 | Daily time limits are BabyFort's job. Progress is saved all the time, because BabyFort closes the app when time is up. The built-in 15-minute wind-down (BEH-10) is current behaviour, not a rule. |
+| MIS-05 | No grading. No mastery scores, bands or readiness line, for the child or the parent. Progress in the parent view means which games the child plays and for how long (Zapa, 2026-12-29). Scores inside a game (MIS-01) are part of that game. |
+| MIS-06 | Daily time limits are BabyFort's job. It controls the whole device: when time is up the app is not closed, it becomes unavailable and the child can't navigate back to it. The built-in 15-minute wind-down (BEH-10) is current behaviour, not a rule. |
 | MIS-07 | The parent view opens by press-and-hold, not by a tap. |
 | MIS-08 | Nothing a child taps leaves the app or installs anything. |
 | MIS-09 | Only a parent publishes, from the parent view. A child can propose (for example a rating); the proposal stays on the device until a parent publishes it. |
+| MIS-10 | Learn first, if the parent wants it: a parent toggle keeps chosen games grayed out until the child has played a learning game (PAR-10). |

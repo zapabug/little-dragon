@@ -1,0 +1,40 @@
+import { useEffect } from 'react'
+import { addPlayTime } from './store.js'
+
+// BEH-17: time counts while the page is visible and the child touched the
+// screen in the last IDLE_MS; saved every SAVE_MS and when the game closes
+const IDLE_MS = 60 * 1000
+const SAVE_MS = 10 * 1000
+
+export function usePlayClock(id) {
+  useEffect(() => {
+    let counted = Date.now() // time up to here is already saved
+    let touched = counted // opening the game was a touch
+    let hidden = document.hidden
+
+    const count = () => {
+      const now = Date.now()
+      const ms = Math.min(now, touched + IDLE_MS) - counted
+      counted = now
+      if (!hidden && ms > 0) addPlayTime(id, ms)
+    }
+    const onTouch = () => {
+      if (Date.now() - touched > IDLE_MS) count() // leave the idle stretch out
+      touched = Date.now()
+    }
+    const onVisibility = () => {
+      count()
+      hidden = document.hidden
+    }
+
+    const timer = setInterval(count, SAVE_MS)
+    window.addEventListener('pointerdown', onTouch, true)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('pointerdown', onTouch, true)
+      document.removeEventListener('visibilitychange', onVisibility)
+      count()
+    }
+  }, [id])
+}

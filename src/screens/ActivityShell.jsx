@@ -5,6 +5,9 @@ import { sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
 import { quickPlan, enrich, companionWanted } from '../lib/dragonBrain.js'
 import { useTimeout } from '../lib/useTimeout.js'
+import { usePlayClock } from '../lib/usePlayClock.js'
+import { isGray, noteLearning } from '../lib/learnFirst.js'
+import { useGrayTap } from '../lib/useGrayTap.js'
 import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
 import Confetti from '../components/Confetti.jsx'
@@ -71,7 +74,10 @@ export default function ActivityShell({ id, onExit }) {
   const [finished, setFinished] = useState(null)
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
+  const opened = useRef(false) // BEH-18: this set opened the waiting games
   const later = useTimeout()
+  const { shaking, tapGray } = useGrayTap(t, locale)
+  usePlayClock(id)
   // read the level through a ref: a level change after onDone must not re-run
   // the round setup below (repeat greet, lost tweak, second LLM request)
   const levelRef = useRef(level)
@@ -149,10 +155,14 @@ export default function ActivityShell({ id, onExit }) {
       set.played += 1
       if (ok) set.clean += 1
       setSetPlayed(set.played)
+      if (noteLearning(id, 'round')) opened.current = true
       if (set.played >= SET_ROUNDS) {
+        if (noteLearning(id, 'set')) opened.current = true
+        const news = opened.current ? ` ${t.gamesOpen}` : ''
+        opened.current = false
         const change = skill ? finishSet(skill, set.clean) : 0
         later(() => {
-          const line = change > 0 ? `${t.setDone} ${t.levelUp}` : t.setDone
+          const line = `${t.setDone}${change > 0 ? ` ${t.levelUp}` : ''}${news}`
           setFinished({ change })
           setBubble(line)
           speak(line, locale)
@@ -163,7 +173,7 @@ export default function ActivityShell({ id, onExit }) {
         setRound((r) => r + 1)
       }, pause)
     },
-    [skill, locale, later, t],
+    [id, skill, locale, later, t],
   )
 
   function nextSet() {
@@ -175,6 +185,7 @@ export default function ActivityShell({ id, onExit }) {
     setRound((r) => r + 1)
   }
 
+  const gray = isGray(app, id) // the open time ran out during the set (BEH-18)
   const override = planRef.current ? planRef.current.tweak : null
 
   return (
@@ -204,7 +215,12 @@ export default function ActivityShell({ id, onExit }) {
             <button className="round-btn big" onClick={() => { sfx.tap(); onExit() }} aria-label={t.back}>
               <Icon name="arrowLeft" size={40} />
             </button>
-            <button className="play-btn" onClick={nextSet} aria-label={t.playAgain}>
+            <button
+              className={`play-btn ${gray ? 'gray' : ''} ${shaking === id ? 'shake' : ''}`}
+              onClick={() => (gray ? tapGray(id) : nextSet())}
+              aria-disabled={gray}
+              aria-label={t.playAgain}
+            >
               <Icon name="play" size={96} />
             </button>
           </div>

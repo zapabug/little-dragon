@@ -1,11 +1,14 @@
 import { useApp } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
-import { gamesForPillar, GAMES } from '../lib/games.js'
+import { GAMES, gameName } from '../lib/games.js'
+import { isGray, visibleGames } from '../lib/learnFirst.js'
+import { useGrayTap } from '../lib/useGrayTap.js'
 import { Icon } from '../components/Icons.jsx'
 
 export default function ActivityPicker({ pillar, onExit, onOpen }) {
   const app = useApp()
   const t = dict(app.profile.locale)
+  const { shaking, tapGray } = useGrayTap(t, app.profile.locale)
 
   return (
     <div className="picker">
@@ -15,11 +18,20 @@ export default function ActivityPicker({ pillar, onExit, onOpen }) {
         </button>
       </div>
       <div className="picker-grid">
-        {gamesForPillar(pillar).map((id) => (
-          <button key={id} className="tile-btn" onClick={() => onOpen(id)} aria-label={GAMES[id].skill ? t.skillNames[GAMES[id].skill] : t.a11y.dressDragon}>
-            <Icon name={GAMES[id].icon} size={84} />
-          </button>
-        ))}
+        {visibleGames(app, pillar).map((id) => {
+          const gray = isGray(app, id)
+          return (
+            <button
+              key={id}
+              className={`tile-btn ${gray ? 'gray' : ''} ${shaking === id ? 'shake' : ''}`}
+              onClick={() => (gray ? tapGray(id) : onOpen(id))}
+              aria-disabled={gray}
+              aria-label={gameName(t, id)}
+            >
+              <Icon name={GAMES[id].icon} size={84} />
+            </button>
+          )
+        })}
       </div>
     </div>
   )

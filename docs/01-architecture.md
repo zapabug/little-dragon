@@ -13,8 +13,8 @@
 | `src/App.jsx` | Screen switching and the wind-down overlay |
 | `src/lib/store.js` | State, persistence, sessions, adaptive levels |
 | `src/lib/games.js` | Game registry: id → pillar, skill, picker icon |
-| `src/lib/skills.js` | Skill map |
 | `src/lib/learnFirst.js` | Which games are shown and which are gray (BEH-18, BEH-19) |
+| `src/lib/useGrayTap.js` | What a tap on a gray game does (BEH-18) |
 | `src/lib/usePlayClock.js` | Counts the time played per game (BEH-17) |
 | `src/lib/content.js` | Word, item, colour and category pools; random helpers |
 | `src/lib/i18n.js` | pt-PT and en-CA dictionaries (parent UI text and spoken prompts) |
@@ -59,7 +59,7 @@ field inside `profile`, `companion`, `learnFirst` or `playTime` does not.
 - `override` is the companion's validated tweak for this round, or `null` (docs/05).
 
 Adding a game takes five changes: the component in `src/games/`, an entry in `GAMES` (`games.js`), an entry
-in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if scored, an entry in `SKILLS` (`skills.js`) plus a
+in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if it has levels, a `skill` in its `GAMES` entry plus a
 `skillNames` label in both dicts in `i18n.js`. Interface art goes into the `ART` map in `Icons.jsx`. A picture for a
 word, treat or item is generated with `tools/pics` (see its README) as `src/assets/pics/<name>.webp`: `Icon` shows
 the picture for a name that has one, and the SVG otherwise (`drawn` forces the SVG).
@@ -75,7 +75,4 @@ never carry a number; the level stones are hidden from screen readers.
 ## Data kept in two places (keep in sync)
 
 - `COUNT_RANGE` in `dragonBrain.js` must equal `LEVEL_RANGE` in `games/CountFeed.jsx`.
-- The game ↔ skill mapping exists in both `GAMES` and `SKILLS`.
 - `APP_VER` in `benchmark.js` must equal `version` in `package.json`.
-- The pillar list exists as `PILLARS` in both `skills.js` and `screens/KidHome.jsx` (the `skills.js` copy is
-  not read anywhere).

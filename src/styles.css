@@ -200,6 +200,18 @@ button {
   background: linear-gradient(160deg, #ffe4a1, #ffd97d);
 }
 
+/* BEH-18: a game that waits for a learning game */
+.gray {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.play-btn.gray {
+  animation: none;
+}
+.play-btn.shake {
+  animation: shake 0.35s ease;
+}
+
 /* ---------- picker ---------- */
 .picker {
   min-height: 100dvh;
@@ -676,23 +688,52 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.readiness-panel {
-  flex-direction: row;
-  align-items: center;
-  gap: 16px;
-}
-.readiness-text p {
-  margin: 6px 0 0;
-  font-size: 1.05rem;
-}
-.skill-row {
+.time-row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(90px, 1.4fr) auto;
-  gap: 10px;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
   align-items: center;
 }
-.skill-name {
+.time-row .bar {
+  grid-column: 1 / -1;
+}
+.time-name {
   font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.time-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.time-value {
+  color: var(--muted);
+}
+.wait-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wait-btn {
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: #f1e7d7;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.wait-btn.active {
+  background: var(--green-deep);
+  color: #fff;
+}
+.warn {
+  color: #a06c00;
 }
 .bar {
   height: 12px;
@@ -705,44 +746,8 @@ button {
   height: 100%;
   border-radius: 999px;
   display: block;
-  transition: width 0.4s ease;
-}
-.bar-fill.band-secure {
   background: var(--green);
-}
-.bar-fill.band-growing {
-  background: var(--yellow-deep);
-}
-.bar-fill.band-building {
-  background: var(--pink);
-}
-.band-chip {
-  font-size: 0.8rem;
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 4px 10px;
-  white-space: nowrap;
-}
-.band-chip.band-secure {
-  background: #d9f2d0;
-  color: var(--green-deep);
-}
-.band-chip.band-growing {
-  background: #fdeec8;
-  color: #a06c00;
-}
-.band-chip.band-building {
-  background: #fce4ec;
-  color: #b5485e;
-}
-.band-chip.band-none {
-  background: #f1e7d7;
-  color: var(--muted);
-}
-.creative-note {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+  transition: width 0.4s ease;
 }
 .muted {
   color: var(--muted);
@@ -1030,16 +1035,5 @@ button {
   100% {
     transform: translateY(105vh) rotate(340deg);
     opacity: 0.85;
-  }
-}
-
-/* ---------- small screens ---------- */
-@media (max-width: 400px) {
-  .skill-row {
-    grid-template-columns: 1fr auto;
-  }
-  .bar {
-    grid-column: 1 / -1;
-    order: 3;
   }
 }

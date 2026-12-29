@@ -1,5 +1,7 @@
 import { useApp } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
+import { isGray, visibleGames } from '../lib/learnFirst.js'
+import { useGrayTap } from '../lib/useGrayTap.js'
 import HoldButton from '../components/HoldButton.jsx'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
@@ -11,6 +13,7 @@ const PILLARS = ['reading', 'math', 'thinking', 'creative']
 export default function KidHome({ onParent, onPillar }) {
   const app = useApp()
   const t = dict(app.profile.locale)
+  const { shaking, tapGray } = useGrayTap(t, app.profile.locale)
 
   return (
     <div className="kid-home">
@@ -30,16 +33,22 @@ export default function KidHome({ onParent, onPillar }) {
       </header>
 
       <div className="pillar-grid">
-        {PILLARS.map((p) => (
-          <button
-            key={p}
-            className={`pillar-card ${PILLAR_STYLE[p]}`}
-            onClick={() => onPillar(p)}
-            aria-label={t.pillarNames[p]}
-          >
-            <Icon name={PILLAR_ICON[p]} size={76} />
-          </button>
-        ))}
+        {PILLARS.map((p) => {
+          const games = visibleGames(app, p)
+          if (!games.length) return null // BEH-19
+          const gray = games.every((id) => isGray(app, id)) // BEH-18
+          return (
+            <button
+              key={p}
+              className={`pillar-card ${PILLAR_STYLE[p]} ${gray ? 'gray' : ''} ${shaking === p ? 'shake' : ''}`}
+              onClick={() => (gray ? tapGray(p) : onPillar(p))}
+              aria-disabled={gray}
+              aria-label={t.pillarNames[p]}
+            >
+              <Icon name={PILLAR_ICON[p]} size={76} />
+            </button>
+          )
+        })}
       </div>
     </div>
   )

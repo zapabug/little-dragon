@@ -3,6 +3,7 @@ import { useApp, ensureSession, closeSession, extendSession, sessionCapAt, windD
 import { dict } from './lib/i18n.js'
 import { speak, sfx } from './lib/audio.js'
 import SpokenLine from './components/SpokenLine.jsx'
+import { openUntil } from './lib/learnFirst.js'
 import { restoreCompanion } from './lib/dragonBrain.js'
 import Onboard from './screens/Onboard.jsx'
 import KidHome from './screens/KidHome.jsx'
@@ -32,23 +33,24 @@ export default function App() {
   }, [locale])
 
   // re-render when the session reaches its cap, so the wind-down overlay shows
-  // on time; timers can stall while the page is hidden, so check on return too.
+  // on time, and when open games turn gray again (BEH-18); timers can stall while the page is hidden, so check on return too.
   // On return, a session left open for over 3 h is dropped as well (BEH-09).
   const capAt = app.openSession ? sessionCapAt() : null
+  const grayAt = app.learnFirst.on ? openUntil(app) : null
   useEffect(() => {
-    if (capAt == null) return
+    if (capAt == null && grayAt == null) return
     const rerender = () => setTick((x) => x + 1)
     const onVisible = () => {
       if (document.visibilityState === 'visible') ensureSession()
       rerender()
     }
-    const id = setTimeout(rerender, Math.max(0, capAt - Date.now()))
+    const ids = [capAt, grayAt].filter((at) => at != null).map((at) => setTimeout(rerender, Math.max(0, at - Date.now())))
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      clearTimeout(id)
+      ids.forEach(clearTimeout)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [capAt])
+  }, [capAt, grayAt])
 
   if (!app.profile) return <Onboard />
 

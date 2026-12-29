@@ -61,15 +61,15 @@ The app is a pure static frontend — pick any static host:
 - **Adaptive levels** — difficulty adapts per skill (levels 1–4, shown to the
   child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off).
 - **Wind-down** — after 15 minutes of play the dragon gets sleepy and play
-  pauses for the day; parents can grant +5 minutes via hold.
+  pauses; parents can grant +5 minutes via hold, or switch it off.
 - **Parent gate** — the settings area is a 1.5 s press-and-hold, toddler-proof.
 
 ### Parent Zone
 
-- Per-skill mastery (success rate over the last 8 rounds) shown as three warm
-  bands — Building / Growing / Secure — never "below average".
-- Readiness headline appears only after ≥3 recorded rounds (one lucky round
-  proves nothing).
+- Time played per game, most played first, and how hard each game is now
+  (level 1–4). No grades.
+- A switch for each game, and "learn first": games the parent picks stay gray
+  until the child has played a learning game.
 - Session history, language + age settings, optional local nickname.
 - All data in `localStorage` under the key `little-dragon-v1`. No accounts, no
   analytics, no network calls at runtime.
@@ -124,7 +124,8 @@ src/
     audio.js          WebAudio chimes + speechSynthesis voice prompts
     i18n.js           pt-PT / en-CA dictionaries (parent UI + spoken prompts)
     content.js        word/item/category pools per locale
-    skills.js         skill map + mastery + bands
+    learnFirst.js     which games are shown and which are gray
+    usePlayClock.js   time played per game
     games.js          game registry (pillar -> skill)
     benchmark.js      anonymous benchmark draft schema + consent gate
     dragonBrain.js    optional on-device LLM persona + challenge director

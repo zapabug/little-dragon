@@ -19,6 +19,11 @@ const DEFAULTS = {
   soundOn: true,
   companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default; provider is
   // not read yet, kept for the planned local-LLM challenges feat (feat-skill-check.md)
+  playTime: { total: {}, days: {} }, // BEH-17: total { game -> ms }, days { YYYY-MM-DD -> { game -> ms } }
+  gamesOff: [],       // PAR-11: games the parent switched off
+  learnFirst: { on: false, games: ['dress-dragon'], unlock: 'set', openFor: 'day' }, // BEH-18, PAR-10
+  earnedAt: null,     // when a learning game last opened the waiting games
+  windDownOn: true,   // PAR-12: the sleepy dragon
 }
 
 function load() {
@@ -112,8 +117,61 @@ export function sessionCapAt() {
 }
 
 export function windDownDue() {
+  if (!state.windDownOn) return false
   const cap = sessionCapAt()
   return cap != null && Date.now() >= cap
+}
+
+// PAR-12: switching the sleepy dragon on starts a fresh WIND_DOWN_MIN
+export function setWindDown(on) {
+  const s = state.openSession
+  setPatch({ windDownOn: on, openSession: on && s ? { ...s, capAt: Date.now() + WIND_DOWN_MIN * MIN } : s })
+}
+
+// PAR-10: switching learn first on always starts with the games closed
+export function setLearnFirst(patch) {
+  setPatch({ learnFirst: { ...state.learnFirst, ...patch }, earnedAt: patch.on ? null : state.earnedAt })
+}
+
+export function toggleGame(id) {
+  const off = state.gamesOff
+  setPatch({ gamesOff: off.includes(id) ? off.filter((g) => g !== id) : [...off, id] })
+}
+
+// --- time played per game (BEH-17) ---
+const KEEP_DAYS = 7
+
+// the local date, YYYY-MM-DD
+export function dayKey(ts) {
+  const d = new Date(ts)
+  const two = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
+}
+
+function firstKeptDay() {
+  const d = new Date()
+  d.setDate(d.getDate() - (KEEP_DAYS - 1))
+  return dayKey(d)
+}
+
+export function addPlayTime(id, ms) {
+  const { total, days } = state.playTime
+  const first = firstKeptDay()
+  const kept = Object.fromEntries(Object.entries(days).filter(([day]) => day >= first))
+  const today = dayKey(Date.now())
+  const add = (times = {}) => ({ ...times, [id]: (times[id] || 0) + ms })
+  setPatch({ playTime: { total: add(total), days: { ...kept, [today]: add(kept[today]) } } })
+}
+
+// { game -> ms } for the last 7 days
+export function weekPlayTime({ days }) {
+  const first = firstKeptDay()
+  const sum = {}
+  for (const [day, times] of Object.entries(days)) {
+    if (day < first) continue
+    for (const [id, ms] of Object.entries(times)) sum[id] = (sum[id] || 0) + ms
+  }
+  return sum
 }
 
 export function recordRound({ skill, ok, ms, level, taps }) {

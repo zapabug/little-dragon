@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
-import { useApp, updateProfile, setPatch, resetAll } from '../lib/store.js'
+import { useApp, updateProfile, setPatch, resetAll, levelFor, weekPlayTime, toggleGame, setLearnFirst, setWindDown } from '../lib/store.js'
 import { dict, LOCALES } from '../lib/i18n.js'
-import { SKILLS, masteryFor, bandOf } from '../lib/skills.js'
+import { GAMES, gameName } from '../lib/games.js'
+import { isOn, learnFirstWorks } from '../lib/learnFirst.js'
 import { buildSessionEvent } from '../lib/benchmark.js'
 import { detect, enableCompanion, disableCompanion, companionStatus, onCompanionChange } from '../lib/dragonBrain.js'
 import HoldButton from '../components/HoldButton.jsx'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
+import LevelPath from '../components/LevelPath.jsx'
 
 export default function ParentZone({ onExit }) {
   const app = useApp()
   const t = dict(app.profile.locale)
   const [entered, setEntered] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [period, setPeriod] = useState('week')
   const [compStatus, setCompStatus] = useState(null)
   const [compMsg, setCompMsg] = useState('')
   const [compError, setCompError] = useState(false)
@@ -46,21 +49,13 @@ export default function ParentZone({ onExit }) {
   }
 
   const profile = app.profile
-  const skills = Object.keys(SKILLS).map((k) => ({ k, m: masteryFor(app.attempts, k) }))
-  const played = skills.filter((s) => s.m != null)
-  // one lucky round says nothing — wait for a few before an overall verdict
-  const enoughData = app.attempts.length >= 3
-  const overall = enoughData && played.length ? played.reduce((sum, s) => sum + s.m, 0) / played.length : null
-  const band = bandOf(overall)
-  const readiness =
-    overall == null
-      ? t.readinessNone
-      : band === 'secure'
-        ? t.readinessSecure
-        : band === 'growing'
-          ? t.readinessGrowing
-          : t.readinessBuilding
-  const mood = overall != null && (band === 'secure' || band === 'growing') ? 'happy' : 'happy'
+  // PAR-04: time per game, most played first
+  const times = period === 'week' ? weekPlayTime(app.playTime) : app.playTime.total
+  const played = Object.keys(GAMES)
+    .map((id) => ({ id, ms: times[id] || 0 }))
+    .sort((a, b) => b.ms - a.ms)
+  const longest = played[0].ms
+  const learn = app.learnFirst
 
   const sessions = app.openSession
     ? [...app.sessions, { ...app.openSession, end: Date.now() }].slice(-7).reverse()
@@ -113,35 +108,108 @@ export default function ParentZone({ onExit }) {
         <button className="round-btn" onClick={onExit} aria-label={t.back}>
           <Icon name="arrowLeft" size={28} />
         </button>
-        <h2>{t.parentZone}</h2>
+        <h2>
+          {t.parentZone}
+          {profile.nickname ? ` · ${profile.nickname}` : ''}
+        </h2>
       </div>
-
-      <section className="panel readiness-panel">
-        <Dragon size={110} mood={mood} />
-        <div className="readiness-text">
-          <strong>{profile.nickname || t.appName}</strong>
-          <p>{readiness}</p>
-        </div>
-      </section>
 
       <section className="panel">
         <h3>{t.progress}</h3>
-        {skills.map(({ k, m }) => {
-          const b = bandOf(m)
+        <Choice
+          value={period}
+          onChange={setPeriod}
+          options={[
+            ['week', t.periodWeek],
+            ['all', t.periodAll],
+          ]}
+        />
+        {played.map(({ id, ms }) => {
+          const { skill } = GAMES[id]
           return (
-            <div key={k} className="skill-row">
-              <span className="skill-name">{t.skillNames[k]}</span>
-              <span className="bar">
-                <span
-                  className={`bar-fill band-${b || 'none'}`}
-                  style={{ width: m == null ? 0 : `${Math.round(m * 100)}%` }}
-                />
+            <div key={id} className="time-row">
+              <span className="time-name">
+                {gameName(t, id)}
+                {skill ? (
+                  <span className="time-level">
+                    <LevelPath level={levelFor(skill)} />
+                    {t.levelLabel(levelFor(skill))}
+                  </span>
+                ) : null}
               </span>
-              <span className={`band-chip band-${b || 'none'}`}>{b ? t.bands[b] : '—'}</span>
+              <span className="time-value">{ms ? t.playedFor(ms) : t.notPlayed}</span>
+              <span className="bar">
+                <span className="bar-fill" style={{ width: longest ? `${(ms / longest) * 100}%` : 0 }} />
+              </span>
             </div>
           )
         })}
-        <p className="creative-note">{t.creativeNote}</p>
+        <p className="muted small">{t.levelNote}</p>
+      </section>
+
+      <section className="panel">
+        <h3>{t.gamesTitle}</h3>
+        {Object.keys(GAMES).map((id) => (
+          <div key={id} className="field row">
+            <span className="field-label">{gameName(t, id)}</span>
+            <Toggle on={isOn(app, id)} onChange={() => toggleGame(id)} labels={[t.off, t.on]} name={gameName(t, id)} />
+          </div>
+        ))}
+        <p className="muted small">{t.gamesNote}</p>
+      </section>
+
+      <section className="panel">
+        <h3>{t.learnFirst}</h3>
+        <div className="field row">
+          <p className="muted small">{t.learnFirstNote}</p>
+          <Toggle on={learn.on} onChange={(on) => setLearnFirst({ on })} labels={[t.off, t.on]} name={t.learnFirst} />
+        </div>
+        {learn.on ? (
+          <>
+            {learnFirstWorks(app) ? null : <p className="small warn">{t.learnFirstIdle}</p>}
+            <div className="field">
+              <span className="field-label">{t.waitingGames}</span>
+              <div className="wait-list">
+                {Object.keys(GAMES)
+                  .filter((id) => isOn(app, id))
+                  .map((id) => {
+                    const waiting = learn.games.includes(id)
+                    return (
+                      <button
+                        key={id}
+                        className={`wait-btn ${waiting ? 'active' : ''}`}
+                        aria-pressed={waiting}
+                        onClick={() =>
+                          setLearnFirst({ games: waiting ? learn.games.filter((g) => g !== id) : [...learn.games, id] })
+                        }
+                      >
+                        {gameName(t, id)}
+                      </button>
+                    )
+                  })}
+              </div>
+            </div>
+            <div className="field">
+              <span className="field-label">{t.openedBy}</span>
+              <Choice
+                value={learn.unlock}
+                onChange={(unlock) => setLearnFirst({ unlock })}
+                options={[
+                  ['round', t.openedByRound],
+                  ['set', t.openedBySet],
+                ]}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">{t.openFor}</span>
+              <Choice
+                value={learn.openFor}
+                onChange={(openFor) => setLearnFirst({ openFor })}
+                options={[['day', t.openForDay], ...[15, 30, 60].map((m) => [m, `${m} ${t.minutes}`])]}
+              />
+            </div>
+          </>
+        ) : null}
       </section>
 
       <section className="panel">
@@ -222,7 +290,11 @@ export default function ParentZone({ onExit }) {
         </div>
         <div className="field row">
           <span className="field-label">{t.sound}</span>
-          <Toggle on={app.soundOn} onChange={(v) => setPatch({ soundOn: v })} labels={[t.off, t.on]} />
+          <Toggle on={app.soundOn} onChange={(v) => setPatch({ soundOn: v })} labels={[t.off, t.on]} name={t.sound} />
+        </div>
+        <div className="field row">
+          <span className="field-label">{t.sleepyDragon}</span>
+          <Toggle on={app.windDownOn} onChange={setWindDown} labels={[t.off, t.on]} name={t.sleepyDragon} />
         </div>
       </section>
 
@@ -263,9 +335,22 @@ export default function ParentZone({ onExit }) {
   )
 }
 
-function Toggle({ on, onChange, labels }) {
+// one of a few options: options is [value, label][]
+function Choice({ value, onChange, options }) {
   return (
-    <button className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} role="switch" aria-checked={on}>
+    <div className="seg">
+      {options.map(([v, label]) => (
+        <button key={v} className={`seg-btn ${v === value ? 'active' : ''}`} aria-pressed={v === value} onClick={() => onChange(v)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Toggle({ on, onChange, labels, name }) {
+  return (
+    <button className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} role="switch" aria-checked={on} aria-label={name}>
       <span className="toggle-label">{on ? labels[1] : labels[0]}</span>
       <span className="toggle-knob" />
     </button>

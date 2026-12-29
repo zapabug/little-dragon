@@ -9,6 +9,11 @@ export const GAMES = {
   'dress-dragon': { pillar: 'creative', skill: null, icon: 'umbrella' },
 }
 
+// the game's name in the parent's language (parent screens, screen readers)
+export function gameName(t, id) {
+  return GAMES[id].skill ? t.skillNames[GAMES[id].skill] : t.a11y.dressDragon
+}
+
 export function gamesForPillar(pillar) {
   return Object.keys(GAMES).filter((id) => GAMES[id].pillar === pillar)
 }

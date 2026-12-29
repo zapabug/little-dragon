@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Full screen button for the extra games, remembered for each game.
+- Learn first: the other games can also open after 5, 10, 15 or 20 minutes of learning games.
+- Swipe in from the left or right edge to go back, also from a full screen game.
+- Fixed: on Android 16, back left the app instead of going back one screen.
+
 ## 0.0.2 — 2026-12-29
 
 **In development.**

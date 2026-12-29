@@ -40,12 +40,27 @@ export function isGray(app, id) {
   return app.learnFirst.on && waits(app, id) && learnFirstWorks(app) && openUntil(app) == null
 }
 
-// A round or a set of this game ended. Returns true when that opened the
-// waiting games (they were gray until now).
+// some game is waiting now
+export const anyGray = (app) => allGames(app).some((id) => isOn(app, id) && isGray(app, id))
+
+// A round or a set of this game ended: that may open the waiting games.
 export function noteLearning(id, what) {
   const app = getState()
-  if (!app.learnFirst.on || what !== app.learnFirst.unlock || !isLearning(app, id)) return false
-  const wereGray = allGames(app).some((g) => isOn(app, g) && isGray(app, g))
-  setPatch({ earnedAt: Date.now() })
-  return wereGray
+  if (app.learnFirst.on && what === app.learnFirst.unlock && isLearning(app, id)) setPatch({ earnedAt: Date.now() })
+}
+
+// learning time today, toward the next opening
+export const learnedToday = (app) => (app.learned.day === dayKey(Date.now()) ? app.learned.ms : 0)
+
+// `ms` more were played in this game: enough learning time opens the waiting games
+export function noteLearningTime(id, ms) {
+  const app = getState()
+  const { on, unlock, minutes } = app.learnFirst
+  if (!on || unlock !== 'time' || !isLearning(app, id)) return
+  const total = learnedToday(app) + ms
+  const enough = total >= minutes * 60 * 1000
+  setPatch({
+    learned: { day: dayKey(Date.now()), ms: enough ? 0 : total },
+    earnedAt: enough ? Date.now() : app.earnedAt,
+  })
 }

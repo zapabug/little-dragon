@@ -22,9 +22,11 @@ const DEFAULTS = {
   // not read yet, kept for the planned local-LLM challenges feat (feat-skill-check.md)
   playTime: { total: {}, days: {} }, // BEH-17: total { game -> ms }, days { YYYY-MM-DD -> { game -> ms } }
   added: {},          // NAP-10: games a parent added, id -> { d, title, description, author, hash, createdAt, picture }
+  fullScreen: [],     // NAP-17: napplets that open without the bar
   gamesOff: [],       // PAR-11: games the parent switched off
-  learnFirst: { on: false, games: ['dress-dragon', 'duck-duel', 'winniegolf'], unlock: 'set', openFor: 'day' }, // BEH-18, PAR-10
+  learnFirst: { on: false, games: ['dress-dragon', 'duck-duel', 'winniegolf'], unlock: 'set', minutes: 10, openFor: 'day' }, // BEH-18, PAR-10
   earnedAt: null,     // when a learning game last opened the waiting games
+  learned: { day: null, ms: 0 }, // BEH-18: learning time of that day, toward the next opening
   windDownOn: true,   // PAR-12: the sleepy dragon
 }
 
@@ -32,10 +34,19 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return { ...DEFAULTS }
-    return { ...DEFAULTS, ...JSON.parse(raw) }
+    return upgrade({ ...DEFAULTS, ...JSON.parse(raw) })
   } catch {
     return { ...DEFAULTS }
   }
+}
+
+// Saved before learn first had minutes: Duck Duck Duel and Winnie Golf were
+// missing from its games (they came in 0.0.2), so they join here, once.
+function upgrade(saved) {
+  const { learnFirst } = saved
+  if (learnFirst.minutes) return saved
+  const games = [...new Set([...learnFirst.games, 'duck-duel', 'winniegolf'])]
+  return { ...saved, learnFirst: { ...learnFirst, games, minutes: DEFAULTS.learnFirst.minutes } }
 }
 
 let state = load()
@@ -139,7 +150,8 @@ export function setWindDown(on) {
 
 // PAR-10: switching learn first on always starts with the games closed
 export function setLearnFirst(patch) {
-  setPatch({ learnFirst: { ...state.learnFirst, ...patch }, earnedAt: patch.on ? null : state.earnedAt })
+  const fresh = patch.on ? { earnedAt: null, learned: DEFAULTS.learned } : {}
+  setPatch({ learnFirst: { ...state.learnFirst, ...patch }, ...fresh })
 }
 
 export function toggleGame(id) {
@@ -147,7 +159,12 @@ export function toggleGame(id) {
   setPatch({ gamesOff: off.includes(id) ? off.filter((g) => g !== id) : [...off, id] })
 }
 
-// --- games a parent added (docs/08) ---
+// --- napplets (docs/08) ---
+
+export function setFullScreen(id, on) {
+  const others = state.fullScreen.filter((g) => g !== id)
+  setPatch({ fullScreen: on ? [...others, id] : others })
+}
 
 // a new version replaces the entry; a new game starts as one that waits (NAP-06)
 export function addGame(id, game) {
@@ -164,6 +181,7 @@ export function removeGame(id) {
   setPatch({
     added,
     gamesOff: without(state.gamesOff),
+    fullScreen: without(state.fullScreen),
     learnFirst: { ...state.learnFirst, games: without(state.learnFirst.games) },
   })
   forgetSaves(`napplet-state:${id}:`)

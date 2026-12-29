@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { addPlayTime } from './store.js'
+import { noteLearningTime } from './learnFirst.js'
 
 // BEH-17: time counts while the page is visible and the child touched the
 // screen in the last IDLE_MS; saved every SAVE_MS and when the game closes.
@@ -19,7 +20,9 @@ export function usePlayClock(id, { touches = true, paused = false } = {}) {
       const until = touches ? Math.min(now, touched + IDLE_MS) : now
       const ms = until - counted
       counted = now
-      if (!hidden && ms > 0) addPlayTime(id, ms, until)
+      if (hidden || ms <= 0) return
+      addPlayTime(id, ms, until)
+      noteLearningTime(id, ms)
     }
     const onTouch = () => {
       if (Date.now() - touched > IDLE_MS) count() // leave the idle stretch out

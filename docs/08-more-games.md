@@ -16,6 +16,8 @@ with the app, and a parent can find and add others from the public listings. Agr
 | NAP-07 | The sleepy dragon (BEH-10) covers a napplet when the time is up; there is no set to wait for. The game stays loaded underneath, hidden, and "A little longer" goes back to the same moment in it. |
 | NAP-08 | Sound off (PAR-07) also silences napplets. |
 | NAP-09 | A game's saves belong to the game (its author and name), not to a version, so an update keeps them. "Erase all data" erases them and every added game. |
+| NAP-17 | Full screen (Zapa, 2026-12-29): a button in the bar above a napplet hides the bar, so the game gets the whole screen. The choice is kept per game. A small tab at the top brings the bar back, and Android's back still leaves the game. |
+| NAP-18 | On Android a swipe in from the left or right edge goes back one screen, also from a game in full screen (Zapa, 2026-12-29: "swipe for back"). On the home screen this swipe does nothing, so a child doesn't leave the app by accident; Android's own back does leave it. |
 
 ## Finding more (Parent Zone)
 

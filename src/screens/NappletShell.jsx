@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useApp } from '../lib/store.js'
+import { setFullScreen, useApp } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
 import { sfx } from '../lib/audio.js'
 import { gameName } from '../lib/games.js'
@@ -15,6 +15,11 @@ export default function NappletShell({ id, paused, onExit }) {
   const t = dict(app.profile.locale)
   const box = useRef(null)
   const [broken, setBroken] = useState(false)
+  const full = app.fullScreen.includes(id) && !broken
+  const setFull = (on) => {
+    sfx.tap()
+    setFullScreen(id, on)
+  }
   usePlayClock(id, { touches: false, paused: paused || broken })
 
   useEffect(() => {
@@ -45,13 +50,22 @@ export default function NappletShell({ id, paused, onExit }) {
   return (
     <div className="napplet">
       {paused ? null : (
-        <div className="activity-top">
+        // hidden and not gone: Android's back button presses the arrow (MainActivity)
+        <div className="activity-top" hidden={full}>
           <button className="round-btn" onClick={() => { sfx.tap(); onExit() }} aria-label={t.back}>
             <Icon name="arrowLeft" size={28} />
           </button>
           <span className="card-name">{gameName(t, app, id)}</span>
+          <button className="round-btn full-btn" onClick={() => setFull(true)} aria-label={t.fullScreen}>
+            <Icon name="fullScreen" size={26} />
+          </button>
         </div>
       )}
+      {full && !paused ? (
+        <button className="bar-tab" onClick={() => setFull(false)} aria-label={t.showBar}>
+          <Icon name="chevronDown" size={18} />
+        </button>
+      ) : null}
       {broken ? (
         <div className="game">
           <Dragon mood="sleepy" size={150} />

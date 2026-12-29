@@ -1315,6 +1315,30 @@ button {
   display: flex;
   flex-direction: column;
 }
+.napplet {
+  position: relative;
+  padding-top: env(safe-area-inset-top); /* a camera hole must not cover a game's buttons */
+}
+.napplet .activity-top[hidden] {
+  display: none;
+}
+.full-btn {
+  margin-left: auto;
+}
+.bar-tab {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 64px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 14px 14px;
+  background: rgba(40, 35, 60, 0.45);
+}
 .napplet .activity-top {
   gap: 14px;
   padding: 8px clamp(10px, 2.5vw, 22px);

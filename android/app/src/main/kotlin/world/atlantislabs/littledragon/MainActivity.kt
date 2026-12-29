@@ -2,18 +2,23 @@ package world.atlantislabs.littledragon
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.window.OnBackInvokedDispatcher
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import kotlin.math.abs
 
 /** A shell around the web app. Its files come from inside the app (assets/web); see FILE_BY_HASH for the one exception. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var swipeFrom: Pair<Float, Float>? = null // where a finger came in at the left or right edge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(state: Bundle?) {
@@ -30,6 +35,10 @@ class MainActivity : Activity() {
         web.webViewClient = Page()
         setContentView(web)
         web.loadUrl(HOME)
+        // Android 16 no longer calls onBackPressed
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack(leave = true) }
+        }
     }
 
     private inner class Page : WebViewClient() {
@@ -51,10 +60,31 @@ class MainActivity : Activity() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.toString() != HOME
     }
 
-    // back goes one screen back, like the page's own arrow; on the home screen it leaves the app
+    // one screen back, like the page's own arrow; on the home screen Android's back leaves the app
+    private fun goBack(leave: Boolean) = web.evaluateJavascript(BACK) { if (it != "true" && leave) moveTaskToBack(true) }
+
     @Deprecated("Deprecated in Java")
     @SuppressLint("GestureBackNavigation", "MissingSuperCall")
-    override fun onBackPressed() = web.evaluateJavascript(BACK) { if (it != "true") moveTaskToBack(true) }
+    override fun onBackPressed() = goBack(leave = true) // Android 12 and older
+
+    // A swipe in from the left or right edge goes back (docs/08 NAP-18). With its bars hidden Android only shows
+    // them on the first swipe. When Android does take the swipe itself, this one is cancelled, so back runs once.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val dp = resources.displayMetrics.density
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val atEdge = event.x < EDGE_DP * dp || event.x > web.width - EDGE_DP * dp
+                swipeFrom = if (atEdge) event.x to event.y else null
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> swipeFrom = null
+            MotionEvent.ACTION_UP -> swipeFrom?.let { (x, y) ->
+                swipeFrom = null
+                val across = if (x < web.width / 2) event.x - x else x - event.x
+                if (across > SWIPE_DP * dp && across > 2 * abs(event.y - y)) goBack(leave = false)
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
 
     @Suppress("DEPRECATION")
     override fun onWindowFocusChanged(focused: Boolean) {
@@ -69,6 +99,8 @@ class MainActivity : Activity() {
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 
     private companion object {
+        const val EDGE_DP = 24
+        const val SWIPE_DP = 72
         const val HOST = "appassets.androidplatform.net" // set aside by Google for pages inside apps
         const val HOME = "https://$HOST/"
         const val BACK = "(()=>{const b=document.querySelector('.activity-top .round-btn, .dashboard-top .round-btn, .parent-gate .round-btn');" +

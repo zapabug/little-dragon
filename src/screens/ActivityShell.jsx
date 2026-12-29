@@ -6,7 +6,7 @@ import { GAMES } from '../lib/games.js'
 import { quickPlan, enrich, companionWanted } from '../lib/dragonBrain.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { usePlayClock } from '../lib/usePlayClock.js'
-import { isGray, noteLearning } from '../lib/learnFirst.js'
+import { anyGray, isGray, noteLearning } from '../lib/learnFirst.js'
 import { useGrayTap } from '../lib/useGrayTap.js'
 import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
@@ -86,7 +86,8 @@ export default function ActivityShell({ id, onExit, onMidSet }) {
   }
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
-  const opened = useRef(false) // BEH-18: this set opened the waiting games
+  const wereGray = useRef(null) // BEH-18: were games waiting when this set began?
+  if (wereGray.current === null) wereGray.current = anyGray(app)
   const later = useTimeout()
   const { shaking, tapGray } = useGrayTap(t, locale)
   usePlayClock(id)
@@ -172,11 +173,10 @@ export default function ActivityShell({ id, onExit, onMidSet }) {
       set.played += 1
       if (ok) set.clean += 1
       setSetPlayed(set.played)
-      if (noteLearning(id, 'round')) opened.current = true
+      noteLearning(id, 'round')
       if (set.played >= SET_ROUNDS) {
-        if (noteLearning(id, 'set')) opened.current = true
-        const news = opened.current ? ` ${t.gamesOpen}` : ''
-        opened.current = false
+        noteLearning(id, 'set')
+        const news = wereGray.current && !anyGray(getState()) ? ` ${t.gamesOpen}` : ''
         const change = skill ? finishSet(skill, set.clean) : 0
         later(() => {
           const line = `${t.setDone}${change > 0 ? ` ${t.levelUp}` : ''}${news}`
@@ -203,6 +203,7 @@ export default function ActivityShell({ id, onExit, onMidSet }) {
       return
     }
     setRef.current = { played: 0, clean: 0 }
+    wereGray.current = anyGray(getState())
     setSetPlayed(0)
     setFinished(null)
     setBubble('')

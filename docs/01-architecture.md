@@ -47,9 +47,10 @@ When storage fails, the app keeps running in memory.
 State shape: `profile { locale, ageBand, nickname, createdAt }`, `attempts[] { ts, skill, ok, ms, level, taps }`,
 `levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds, capAt, lastAt }`,
 `shareAnonymous`, `soundOn`, `companion { enabled, provider }`, `playTime { total { game → ms }, days { YYYY-MM-DD → { game → ms } } }`,
-`gamesOff[]`, `learnFirst { on, games[], unlock: "set" | "round", openFor: "day" | minutes }`, `earnedAt` (when a learning
-game last opened the waiting games), `windDownOn`, `added { game id → { title, description, author, d, hash, createdAt, picture } }`
-(games a parent added; the id is `author:d`). A napplet's saves are `napplet-state:*` keys beside the app's own.
+`gamesOff[]`, `learnFirst { on, games[], unlock: "set" | "round" | "time", minutes, openFor: "day" | minutes }`, `earnedAt` (when a learning
+game last opened the waiting games), `learned { day, ms }` (learning time toward the next opening), `windDownOn`, `added { game id → { title, description, author, d, hash, createdAt, picture } }`
+(games a parent added; the id is `author:d`),
+`fullScreen[]` (napplets that open without the bar, NAP-17). A napplet's saves are `napplet-state:*` keys beside the app's own.
 
 On load, saved state is shallow-merged over the defaults. A new top-level key picks up its default; a new
 field inside `profile`, `companion`, `learnFirst` or `playTime` does not.

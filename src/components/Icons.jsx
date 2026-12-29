@@ -383,6 +383,20 @@ const ART = {
       </g>,
       s,
     ),
+  fullScreen: (s) =>
+    svg(
+      <path
+        d="M10 24V10h14M40 10h14v14M54 40v14H40M24 54H10V40"
+        stroke="#5a6472"
+        strokeWidth="6"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+      s,
+    ),
+  chevronDown: (s) =>
+    svg(<path d="M12 22l20 20 20-20" stroke="#fff" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />, s),
   golf: (s) =>
     svg(
       <g strokeLinecap="round" strokeLinejoin="round">

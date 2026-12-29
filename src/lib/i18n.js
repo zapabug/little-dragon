@@ -102,6 +102,9 @@ const pt = {
   openedBy: 'O que os abre',
   openedByRound: 'Uma ronda',
   openedBySet: 'Um jogo completo (5 rondas)',
+  openedByTime: 'Tempo a aprender',
+  learnMinutes: 'Minutos de jogos de aprender',
+  learnedSoFar: (n, of) => `Hoje, até à próxima abertura: ${n} de ${of} min. Conta só enquanto a criança joga.`,
   openFor: 'Quanto tempo ficam abertos',
   openForDay: 'O resto do dia',
   learnFirstIdle: 'Agora nada fica cinzento: tem de haver um jogo ligado que espera e um jogo de aprender ligado que não espera.',
@@ -120,6 +123,8 @@ const pt = {
   on: 'Ligado',
   off: 'Desligado',
   back: 'Voltar',
+  fullScreen: 'Ecrã inteiro',
+  showBar: 'Mostrar a barra',
   // screen-reader labels in the kid screens (never shown, no numbers)
   a11y: {
     listen: 'Ouvir',
@@ -273,6 +278,9 @@ const en = {
   openedBy: 'What opens them',
   openedByRound: 'One round',
   openedBySet: 'A full game (5 rounds)',
+  openedByTime: 'Time learning',
+  learnMinutes: 'Minutes of learning games',
+  learnedSoFar: (n, of) => `Today, toward the next opening: ${n} of ${of} min. Counts only while your child is playing.`,
   openFor: 'How long they stay open',
   openForDay: 'The rest of the day',
   learnFirstIdle: 'Nothing is gray right now: there must be a game that waits, and a learning game that doesn’t, both switched on.',
@@ -291,6 +299,8 @@ const en = {
   on: 'On',
   off: 'Off',
   back: 'Back',
+  fullScreen: 'Full screen',
+  showBar: 'Show the bar',
   // screen-reader labels in the kid screens (never shown, no numbers)
   a11y: {
     listen: 'Listen',

@@ -3,7 +3,7 @@ import { useApp, updateProfile, setPatch, resetAll, levelFor, sessionSpan, weekP
 import { dict, LOCALES } from '../lib/i18n.js'
 import { allGames, gameName, gameOf } from '../lib/games.js'
 import { findUpdates } from '../lib/catalog.js'
-import { isOn, learnFirstWorks } from '../lib/learnFirst.js'
+import { isOn, learnedToday, learnFirstWorks } from '../lib/learnFirst.js'
 import { buildSessionEvent } from '../lib/benchmark.js'
 import { detect, enableCompanion, disableCompanion, companionStatus, onCompanionChange } from '../lib/dragonBrain.js'
 import HoldButton from '../components/HoldButton.jsx'
@@ -240,9 +240,21 @@ export default function ParentZone({ onExit }) {
                 options={[
                   ['round', t.openedByRound],
                   ['set', t.openedBySet],
+                  ['time', t.openedByTime],
                 ]}
               />
             </div>
+            {learn.unlock === 'time' ? (
+              <div className="field">
+                <span className="field-label">{t.learnMinutes}</span>
+                <Choice
+                  value={learn.minutes}
+                  onChange={(minutes) => setLearnFirst({ minutes })}
+                  options={[5, 10, 15, 20].map((m) => [m, `${m} ${t.minutes}`])}
+                />
+                <span className="field-hint">{t.learnedSoFar(Math.floor(learnedToday(app) / 60000), learn.minutes)}</span>
+              </div>
+            ) : null}
             <div className="field">
               <span className="field-label">{t.openFor}</span>
               <Choice

@@ -155,3 +155,7 @@ src/
 - Community relay + aggregation for the benchmark layer (consent-gated).
 - PWA offline support, more words/patterns per level, ages 6–7 and 8–10 packs.
 - iOS packaging.
+
+## License
+
+[GPL-3.0](LICENSE).

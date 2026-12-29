@@ -18,6 +18,8 @@ description: |
   a learning game is done. No grades.
 
   No ads, no account, no tracking. The app has no permissions at all, not even the internet.
+repository: https://github.com/zapabug/little-dragon
+license: GPL-3.0-only
 tags:
   - education
   - kids

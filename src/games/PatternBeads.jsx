@@ -1,89 +1,137 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { PATTERN_COLORS, freshLayout, pick, randInt, sample, shuffle } from '../lib/content.js'
+import { BEAD_SHAPES, PATTERN_COLORS, freshLayout, pick, randInt, sample, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
-// GAM-05: per level, the unit shapes, how many choices, and whether the row
-// may stop anywhere inside the unit (else right after two full units)
+// A bead is [colour, shape]; a rule builds a whole row and says where the gap
+// may be. Levels change the rule, not the length (GAM-05): 9 beads at most.
+const same = (a, b) => a[0] === b[0] && a[1] === b[1]
+const colours = (n) => sample(PATTERN_COLORS, n).map((c) => c.k)
+const round1 = (k) => [k, 'circle']
+
+// repeat a unit such as AAB from a random start; the gap is the last bead, or
+// inside the row once every kind of bead has been seen around it
+function repeat(shape, { middle = false, make = null } = {}) {
+  const letters = [...new Set(shape)]
+  const values = make ? make(letters.length) : colours(letters.length).map(round1)
+  const from = randInt(0, shape.length - 1)
+  const length = Math.min(9, shape.length * 2 + (middle ? shape.length : randInt(1, 2)))
+  const row = Array.from({ length }, (_, i) => values[letters.indexOf(shape[(from + i) % shape.length])])
+  return { row, gap: middle ? randInt(shape.length, length - 2) : length - 1 }
+}
+
+const RULES = {
+  ab: () => repeat('AB'),
+  groups: () => repeat(pick(['AAB', 'ABB', 'AABB'])),
+  middle: () => repeat(pick(['ABC', 'AAB', 'ABB']), { middle: true }),
+  shapes: () => {
+    const [colour] = colours(1)
+    return repeat(pick(['ABC', 'AAB', 'ABB']), { make: (n) => sample(BEAD_SHAPES, n).map((s) => [colour, s]) })
+  },
+  // colour goes AB while shape goes AAB
+  both: () => {
+    const [c1, c2] = colours(2)
+    const [s1, s2] = sample(BEAD_SHAPES, 2)
+    const from = randInt(0, 5)
+    const row = Array.from({ length: 9 }, (_, i) => [(from + i) % 2 ? c2 : c1, (from + i) % 3 === 2 ? s2 : s1])
+    return { row, gap: 8 }
+  },
+  // A B, A BB, A BBB
+  growing: () => {
+    const [a, b] = colours(2).map(round1)
+    return { row: [a, b, a, b, b, a, b, b, b], gap: randInt(5, 8) }
+  },
+  // A B C D C B A
+  mirror: () => {
+    const [a, b, c, d] = colours(4).map(round1)
+    return { row: [a, b, c, d, c, b, a], gap: randInt(4, 6) }
+  },
+}
+
 const LEVELS = {
-  1: { shapes: ['AB'], choices: 3, anywhere: false },
-  2: { shapes: ['AB', 'AAB', 'ABB', 'AABB'], choices: 3, anywhere: false },
-  3: { shapes: ['ABC', 'AABC', 'ABCC'], choices: 4, anywhere: true },
-  4: { shapes: ['ABCD', 'AABCD', 'ABCDE'], choices: 5, anywhere: true },
+  1: { rules: ['ab'], choices: 3 },
+  2: { rules: ['groups'], choices: 3 },
+  3: { rules: ['middle', 'shapes'], choices: 3 },
+  4: { rules: ['both', 'growing', 'mirror'], choices: 4 },
 }
 
 function makeRound(level) {
   const L = LEVELS[level] || LEVELS[2]
-  const shape = pick(L.shapes)
-  const letters = [...new Set(shape)]
-  const colors = sample(PATTERN_COLORS, letters.length).map((c) => c.k)
-  const unit = [...shape].map((ch) => colors[letters.indexOf(ch)])
-  const k = L.anywhere ? randInt(0, unit.length - 1) : 0
-  const shown = [...unit, ...unit, ...unit.slice(0, k)]
-  const answer = unit[k]
-  const answerColor = PATTERN_COLORS.find((c) => c.k === answer)
-  // wrong choices: the unit's other colours first (the order matters), then others
-  const others = PATTERN_COLORS.filter((c) => c.k !== answer)
-  const inUnit = shuffle(others.filter((c) => colors.includes(c.k)))
-  const outside = shuffle(others.filter((c) => !colors.includes(c.k)))
-  const wrong = [...inUnit, ...outside].slice(0, L.choices - 1)
-  return { shown, answer, answerColor, options: shuffle([answerColor, ...wrong]) }
+  const { row, gap } = RULES[pick(L.rules)]()
+  const answer = row[gap]
+  // wrong choices: the row's other beads first, then its colours in its other
+  // shapes, then other colours
+  const uses = (i) => [...new Set(row.map((b) => b[i]))]
+  const inRow = row.filter((b, i) => row.findIndex((x) => same(x, b)) === i)
+  const crossed = uses(0).flatMap((c) => uses(1).map((s) => [c, s]))
+  const newShapes = uses(1).length > 1 ? BEAD_SHAPES.map((s) => [answer[0], s]) : []
+  const newColours = shuffle(PATTERN_COLORS).map((c) => [c.k, answer[1]])
+  const wrong = []
+  for (const b of [...shuffle(inRow), ...shuffle(crossed), ...newShapes, ...newColours]) {
+    if (wrong.length < L.choices - 1 && !same(b, answer) && !wrong.some((x) => same(x, b))) wrong.push(b)
+  }
+  return { row, gap, answer, options: shuffle([answer, ...wrong]) }
 }
 
-// Stealth-assessment classic: "what comes next?" as a bead necklace.
+const colourOf = (k) => PATTERN_COLORS.find((c) => c.k === k).c
+
+// Which bead is missing?
 export default function PatternBeads({ locale, t, level, onDone }) {
-  const [round] = useState(() => freshLayout('pattern', () => makeRound(level), (r) => r.shown.join() + r.answer))
+  const [round] = useState(() => freshLayout('pattern', () => makeRound(level), (r) => r.row.join() + r.gap))
   const [wrong, setWrong] = useState(0)
   const [placed, setPlaced] = useState(false)
   const [shakeOpt, setShakeOpt] = useState(null)
   const later = useTimeout()
+  const line = round.gap === round.row.length - 1 ? t.patternPrompt : t.patternGapPrompt
 
   useEffect(() => {
-    const id = setTimeout(() => speak(t.patternPrompt, locale), 350)
+    const id = setTimeout(() => speak(line, locale), 350)
     return () => clearTimeout(id)
-  }, [round, locale, t])
+  }, [line, locale])
 
-  function tap(colorKey, idx) {
+  function tap(bead, idx) {
     if (placed) return
-    if (colorKey === round.answer) {
+    if (same(bead, round.answer)) {
       setPlaced(true)
       later(() => onDone(wrong === 0, { taps: wrong + 1 }), 550)
     } else {
       sfx.tryAgain()
       setWrong((w) => w + 1)
       setShakeOpt(idx)
-      setTimeout(() => setShakeOpt(null), 400)
+      later(() => setShakeOpt(null), 400)
     }
   }
-
-  const colorOf = (k) => PATTERN_COLORS.find((c) => c.k === k).c
 
   return (
     <div className="game">
       <div className="prompt-row">
-        <button className="round-btn" onClick={() => speak(t.patternPrompt, locale)} aria-label={t.a11y.listen}>
+        <button className="round-btn" onClick={() => speak(line, locale)} aria-label={t.a11y.listen}>
           <Icon name="speaker" size={26} />
         </button>
       </div>
       <div className="beads-row">
-        {round.shown.map((k, i) => (
-          <span key={i} className="bead" style={{ background: colorOf(k) }} />
-        ))}
-        <span className={`bead bead-q ${placed ? 'filled' : ''}`} style={placed ? { background: colorOf(round.answer) } : null}>
-          {placed ? '' : '?'}
-        </span>
+        {round.row.map(([c, s], i) =>
+          i === round.gap && !placed ? (
+            <span key={i} className="bead bead-q">
+              ?
+            </span>
+          ) : (
+            <span key={i} className={`bead ${s}`} style={{ background: colourOf(c) }} />
+          ),
+        )}
       </div>
       <div className="bead-options">
-        {round.options.map((c, i) => (
+        {round.options.map((b, i) => (
           <button
-            key={c.k}
+            key={b.join()}
             className={`bead-btn ${shakeOpt === i ? 'shake' : ''}`}
-            style={{ background: c.c }}
-            onClick={() => tap(c.k, i)}
+            onClick={() => tap(b, i)}
             disabled={placed}
-            aria-label={t.a11y.colors[c.k]}
-          />
+            aria-label={`${t.a11y.colors[b[0]]}, ${t.a11y.shapes[b[1]]}`}
+          >
+            <span className={`bead big ${b[1]}`} style={{ background: colourOf(b[0]) }} />
+          </button>
         ))}
       </div>
     </div>

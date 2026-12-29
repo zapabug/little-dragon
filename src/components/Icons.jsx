@@ -335,6 +335,22 @@ const ART = {
       </g>,
       s,
     ),
+  plus: (s) =>
+    svg(
+      <g>
+        <circle cx="32" cy="32" r="26" fill="#7cc26b" />
+        <path d="M32 18 V46 M18 32 H46" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+      </g>,
+      s,
+    ),
+  minus: (s) =>
+    svg(
+      <g>
+        <circle cx="32" cy="32" r="26" fill="#ef6b8a" />
+        <path d="M18 32 H46" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+      </g>,
+      s,
+    ),
   speaker: (s) =>
     svg(
       <g>

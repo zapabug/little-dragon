@@ -1,8 +1,9 @@
 export const LOCALES = ['pt-PT', 'en-CA']
 
-const PT_NUMBERS = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez']
+const PT_NUMBERS = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze']
 // pt-PT number words agree with a feminine noun for 1 and 2 (uma maçã, duas maçãs)
-const EN_NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const EN_NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen']
+const cap = (w) => w[0].toUpperCase() + w.slice(1)
 const ptCount = (n, gender) => (gender === 'f' && (n === 1 || n === 2) ? ['', 'uma', 'duas'][n] : PT_NUMBERS[n])
 
 // time played, for the parent: "less than a minute", "12 min", "1 h 5 min"
@@ -23,7 +24,13 @@ const pt = {
   privacyLine: 'Tudo fica neste dispositivo.',
   pillarAudio: { reading: 'Vamos ler!', math: 'Vamos contar!', thinking: 'Vamos pensar!', creative: 'Vamos brincar!' },
   morePrompt: 'Onde há mais?',
+  lessPrompt: 'Onde há menos?',
+  addAsk: (a, b) => `${cap(PT_NUMBERS[a])} mais ${PT_NUMBERS[b]}. Quantos são?`,
+  takeAsk: (a, b) => `${cap(PT_NUMBERS[a])} menos ${PT_NUMBERS[b]}. Quantos ficam?`,
+  firstPrompt: 'Qual começa por',
+  firstLetterPrompt: 'Começa por que letra?',
   patternPrompt: 'O que vem a seguir?',
+  patternGapPrompt: 'Qual falta aqui?',
   oddPrompt: 'Qual é diferente?',
   // item = itemWords[k]: [singular, plural, gender]
   countSentence: (n, item) => `Dá ${ptCount(n, item[2])} ${n === 1 ? item[0] : item[1]} ao dragão`,
@@ -98,8 +105,8 @@ const pt = {
     takeBack: 'Tirar do prato',
     group: (item) => `Grupo de ${item[1]}`,
     dressDragon: 'Vestir o dragão',
-    gear: { glasses: 'Óculos de sol', umbrella: 'Guarda-chuva', scarf: 'Cachecol' },
     colors: { red: 'Vermelho', blue: 'Azul', yellow: 'Amarelo', green: 'Verde', purple: 'Roxo', orange: 'Laranja', pink: 'Cor-de-rosa' },
+    shapes: { circle: 'círculo', square: 'quadrado', triangle: 'triângulo' },
   },
   dataTitle: 'Dados',
   resetAll: 'Apagar todos os dados',
@@ -109,6 +116,9 @@ const pt = {
     'read.word': 'Construir palavras',
     'math.count': 'Contar',
     'math.moreless': 'Mais ou menos',
+    'math.add': 'Juntar',
+    'math.sub': 'Tirar',
+    'read.first': 'Primeiro som',
     'think.pattern': 'Padrões',
     'think.odd': 'Qual é diferente?',
   },
@@ -123,15 +133,31 @@ const pt = {
     cookie: ['bolacha', 'bolachas', 'f'],
     egg: ['ovo', 'ovos', 'm'],
   },
-  // names of the odd-one-out pictures (GAM-06)
+  // names of the pictures, spoken and for screen readers
   pictureNames: {
     cat: 'gato', dog: 'cão', frog: 'sapo', fish: 'peixe', duck: 'pato', cow: 'vaca',
     mouse: 'rato', pig: 'porco', hen: 'galinha', fox: 'raposa', monkey: 'macaco', seal: 'foca',
     wolf: 'lobo', camel: 'camelo', crab: 'caranguejo', sun: 'sol', moon: 'lua', star: 'estrela',
     flower: 'flor', apple: 'maçã', banana: 'banana', tomato: 'tomate', grapes: 'uvas', carrot: 'cenoura',
-    car: 'carro', bus: 'autocarro', van: 'carrinha', jet: 'avião', ship: 'navio',
+    car: 'carro', bus: 'autocarro', van: 'carrinha', jet: 'avião', ship: 'navio', ball: 'bola',
+    house: 'casa', table: 'mesa', die: 'dado', soup: 'sopa', cake: 'bolo', bed: 'cama',
+    shoe: 'sapato', doll: 'boneca', popcorn: 'pipoca', window: 'janela', hat: 'chapéu', cookie: 'bolacha',
+    butterfly: 'borboleta', turtle: 'tartaruga', bicycle: 'bicicleta', elephant: 'elefante', phone: 'telefone', chocolate: 'chocolate',
+    dinosaur: 'dinossauro', lemonade: 'limonada', train: 'comboio', sheep: 'ovelha', snail: 'caracol', plant: 'planta',
+    truck: 'camião', crown: 'coroa', swimsuit: 'fato de banho', sunscreen: 'protetor solar', sunglasses: 'óculos de sol', bucket: 'balde',
+    umbrella: 'guarda-chuva', raincoat: 'impermeável', boots: 'galochas', kite: 'papagaio de papel', pinwheel: 'cata-vento', sailboat: 'barco à vela',
+    snowboard: 'prancha de neve', gloves: 'luvas', beanie: 'gorro', scarf: 'cachecol', pyjamas: 'pijama', teddy: 'urso de peluche',
+    torch: 'lanterna',
   },
-  weatherPhrase: { sun: 'Faz sol', rain: 'Está a chover', snow: 'Está a nevar' },
+  // pictures whose name does not start with its first letter's usual sound (GAM-10)
+  notFirst: ['jet', 'hat', 'carrot', 'chocolate', 'elephant', 'star', 'sheep', 'bus'],
+  // a word for each letter sound (GAM-01)
+  letterWords: {
+    a: 'água', b: 'bola', c: 'casa', d: 'dado', e: 'erva', f: 'foca',
+    g: 'gato', i: 'ilha', j: 'janela', l: 'lua', m: 'macaco', n: 'navio',
+    o: 'óculos', p: 'pato', r: 'rato', s: 'sol', t: 'tomate', u: 'uva',
+    v: 'vaca', z: 'zebra',
+  },
   // teaching order: vowels and m first, then steady sounds; x (its sound
   // changes from word to word), h (silent), q, k, w, y left out
   letters: 'ameiuopltsncbdfgrvzj'.split(''),
@@ -147,7 +173,13 @@ const en = {
   privacyLine: 'Everything stays on this device.',
   pillarAudio: { reading: 'Let’s read!', math: 'Let’s count!', thinking: 'Let’s think!', creative: 'Let’s play!' },
   morePrompt: 'Where are there more?',
+  lessPrompt: 'Where are there fewer?',
+  addAsk: (a, b) => `${cap(EN_NUMBERS[a])} plus ${EN_NUMBERS[b]}. How many are there?`,
+  takeAsk: (a, b) => `${cap(EN_NUMBERS[a])} take away ${EN_NUMBERS[b]}. How many are left?`,
+  firstPrompt: 'Which one starts with',
+  firstLetterPrompt: 'Which letter does it start with?',
   patternPrompt: 'What comes next?',
+  patternGapPrompt: 'Which one is missing?',
   oddPrompt: 'Which one is different?',
   // item = itemWords[k]: [singular, plural]
   countSentence: (n, item) => `Feed the dragon ${EN_NUMBERS[n]} ${n === 1 ? item[0] : item[1]}`,
@@ -222,8 +254,8 @@ const en = {
     takeBack: 'Take off the plate',
     group: (item) => `Group of ${item[1]}`,
     dressDragon: 'Dress the dragon',
-    gear: { glasses: 'Sunglasses', umbrella: 'Umbrella', scarf: 'Scarf' },
     colors: { red: 'Red', blue: 'Blue', yellow: 'Yellow', green: 'Green', purple: 'Purple', orange: 'Orange', pink: 'Pink' },
+    shapes: { circle: 'circle', square: 'square', triangle: 'triangle' },
   },
   dataTitle: 'Data',
   resetAll: 'Erase all data',
@@ -233,6 +265,9 @@ const en = {
     'read.word': 'Building words',
     'math.count': 'Counting',
     'math.moreless': 'More or less',
+    'math.add': 'Adding',
+    'math.sub': 'Taking away',
+    'read.first': 'First sound',
     'think.pattern': 'Patterns',
     'think.odd': 'Spot the odd one',
   },
@@ -247,15 +282,32 @@ const en = {
     cookie: ['cookie', 'cookies'],
     egg: ['egg', 'eggs'],
   },
-  // names of the odd-one-out pictures (GAM-06)
+  // names of the pictures, spoken and for screen readers
   pictureNames: {
     cat: 'cat', dog: 'dog', frog: 'frog', fish: 'fish', duck: 'duck', cow: 'cow',
     mouse: 'mouse', pig: 'pig', hen: 'hen', fox: 'fox', monkey: 'monkey', seal: 'seal',
     wolf: 'wolf', camel: 'camel', crab: 'crab', sun: 'sun', moon: 'moon', star: 'star',
     flower: 'flower', apple: 'apple', banana: 'banana', tomato: 'tomato', grapes: 'grapes', carrot: 'carrot',
-    car: 'car', bus: 'bus', van: 'van', jet: 'jet', ship: 'ship',
+    car: 'car', bus: 'bus', van: 'van', jet: 'jet', ship: 'ship', ball: 'ball',
+    house: 'house', table: 'table', die: 'dice', soup: 'soup', cake: 'cake', bed: 'bed',
+    shoe: 'shoe', doll: 'doll', popcorn: 'popcorn', window: 'window', hat: 'hat', cookie: 'cookie',
+    butterfly: 'butterfly', turtle: 'turtle', bicycle: 'bicycle', elephant: 'elephant', phone: 'phone', chocolate: 'chocolate',
+    dinosaur: 'dinosaur', lemonade: 'lemonade', train: 'train', sheep: 'sheep', snail: 'snail', plant: 'plant',
+    truck: 'truck', crown: 'crown', swimsuit: 'swimsuit', sunscreen: 'sunscreen', sunglasses: 'sunglasses', bucket: 'bucket',
+    umbrella: 'umbrella', raincoat: 'raincoat', boots: 'rain boots', kite: 'kite', pinwheel: 'pinwheel', sailboat: 'sailboat',
+    snowboard: 'snowboard', gloves: 'mittens', beanie: 'winter hat', scarf: 'scarf', pyjamas: 'pajamas', teddy: 'teddy bear',
+    torch: 'flashlight',
   },
-  weatherPhrase: { sun: 'It’s sunny', rain: 'It’s raining', snow: 'It’s snowing' },
+  // pictures whose name does not start with its first letter's usual sound (GAM-10)
+  notFirst: ['ship', 'sheep', 'phone', 'chocolate', 'train', 'truck'],
+  // a word for each letter sound (GAM-01)
+  letterWords: {
+    a: 'apple', b: 'ball', c: 'cat', d: 'dog', e: 'egg', f: 'fish',
+    g: 'goat', h: 'hat', i: 'igloo', j: 'jet', k: 'kite', l: 'lemon',
+    m: 'moon', n: 'nest', o: 'octopus', p: 'pig', q: 'queen', r: 'rabbit',
+    s: 'sun', t: 'turtle', u: 'umbrella', v: 'van', w: 'window', x: 'fox',
+    y: 'yellow', z: 'zebra',
+  },
   letters: 'abcdefghijklmnopqrstuvwxyz'.split(''),
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS, getState } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
-import { sfx, speak } from '../lib/audio.js'
+import { hush, sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
 import { quickPlan, enrich, companionWanted } from '../lib/dragonBrain.js'
 import { useTimeout } from '../lib/useTimeout.js'
@@ -21,6 +21,8 @@ import MoreLess from '../games/MoreLess.jsx'
 import PatternBeads from '../games/PatternBeads.jsx'
 import OddOneOut from '../games/OddOneOut.jsx'
 import DressDragon from '../games/DressDragon.jsx'
+import FirstSound from '../games/FirstSound.jsx'
+import { AddUp, TakeAway } from '../games/AddTake.jsx'
 
 // BEH-14: the game starts GREET_PAUSE_MS after the greet was spoken, or after
 // GREET_MAX_MS if the speech engine never reports the end
@@ -39,8 +41,11 @@ function sessionStart() {
 const GAME_COMPONENTS = {
   'letter-sounds': LetterSounds,
   'word-builder': WordBuilder,
+  'first-sound': FirstSound,
   'count-feed': CountFeed,
   'more-less': MoreLess,
+  'add-up': AddUp,
+  'take-away': TakeAway,
   'pattern-beads': PatternBeads,
   'odd-one-out': OddOneOut,
   'dress-dragon': DressDragon,
@@ -78,6 +83,7 @@ export default function ActivityShell({ id, onExit }) {
   const later = useTimeout()
   const { shaking, tapGray } = useGrayTap(t, locale)
   usePlayClock(id)
+  useEffect(() => hush, []) // leaving a game stops what it was saying
   // read the level through a ref: a level change after onDone must not re-run
   // the round setup below (repeat greet, lost tweak, second LLM request)
   const levelRef = useRef(level)
@@ -228,7 +234,7 @@ export default function ActivityShell({ id, onExit }) {
           </div>
         </div>
       ) : ready ? (
-        <Game key={round} locale={locale} t={t} level={level} override={override} onDone={handleDone} />
+        <Game key={round} locale={locale} t={t} level={level} override={override} played={setPlayed} onDone={handleDone} />
       ) : (
         <div className="game" />
       )}

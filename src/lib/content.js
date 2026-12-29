@@ -1,64 +1,94 @@
 // Content pools per locale. Pictures come from src/components/Icons.jsx;
 // audio prompts are spoken with the device's speech engine (src/lib/audio.js).
 
-// Word builder pools (GAM-02). pt-PT: open syllables first (CV-CV), three
-// syllables at level 4. en-CA: CVC words first, digraphs and blends at level 4.
+// Word builder pools (GAM-02). `seq`: the pieces, syllables in pt-PT and
+// sounds in en-CA (a letter, or letters that make one sound). `say`: how the
+// pieces sound in this word, where the spelling misleads (the s in casa; ~r
+// for the soft r inside a word); the keys of the voice's piece clips.
 // `icon` is the picture's name (src/assets/pics, tools/pics).
 export const PT_WORDS = [
-  { w: 'bola', syl: ['bo', 'la'], icon: 'ball', level: 1 },
-  { w: 'lua', syl: ['lu', 'a'], icon: 'moon', level: 1 },
-  { w: 'gato', syl: ['ga', 'to'], icon: 'cat', level: 1 },
-  { w: 'uva', syl: ['u', 'va'], icon: 'grapes', level: 1 },
-  { w: 'vaca', syl: ['va', 'ca'], icon: 'cow', level: 1 },
-  { w: 'cama', syl: ['ca', 'ma'], icon: 'bed', level: 1 },
-  { w: 'casa', syl: ['ca', 'sa'], icon: 'house', level: 2 },
-  { w: 'sapo', syl: ['sa', 'po'], icon: 'frog', level: 2 },
-  { w: 'pipa', syl: ['pi', 'pa'], icon: 'barrel', level: 2 }, // pt-PT: a barrel (kite is pt-BR)
-  { w: 'mesa', syl: ['me', 'sa'], icon: 'table', level: 2 },
-  { w: 'dado', syl: ['da', 'do'], icon: 'die', level: 2 },
-  { w: 'sopa', syl: ['so', 'pa'], icon: 'soup', level: 2 },
-  { w: 'pato', syl: ['pa', 'to'], icon: 'duck', level: 3 },
-  { w: 'foca', syl: ['fo', 'ca'], icon: 'seal', level: 3 },
-  { w: 'bolo', syl: ['bo', 'lo'], icon: 'cake', level: 3 },
-  { w: 'rato', syl: ['ra', 'to'], icon: 'mouse', level: 3 },
-  { w: 'lobo', syl: ['lo', 'bo'], icon: 'wolf', level: 3 },
-  { w: 'banana', syl: ['ba', 'na', 'na'], icon: 'banana', level: 4 },
-  { w: 'tomate', syl: ['to', 'ma', 'te'], icon: 'tomato', level: 4 },
-  { w: 'macaco', syl: ['ma', 'ca', 'co'], icon: 'monkey', level: 4 },
-  { w: 'sapato', syl: ['sa', 'pa', 'to'], icon: 'shoe', level: 4 },
-  { w: 'boneca', syl: ['bo', 'ne', 'ca'], icon: 'doll', level: 4 },
-  { w: 'pipoca', syl: ['pi', 'po', 'ca'], icon: 'popcorn', level: 4 },
-  { w: 'janela', syl: ['ja', 'ne', 'la'], icon: 'window', level: 4 },
-  { w: 'camelo', syl: ['ca', 'me', 'lo'], icon: 'camel', level: 4 },
+  { w: 'bola', seq: ['bo', 'la'], icon: 'ball', level: 1 },
+  { w: 'lua', seq: ['lu', 'a'], icon: 'moon', level: 1 },
+  { w: 'gato', seq: ['ga', 'to'], icon: 'cat', level: 1 },
+  { w: 'uva', seq: ['u', 'va'], icon: 'grapes', level: 1 },
+  { w: 'vaca', seq: ['va', 'ca'], icon: 'cow', level: 1 },
+  { w: 'cama', seq: ['ca', 'ma'], icon: 'bed', level: 1 },
+  { w: 'casa', seq: ['ca', 'sa'], icon: 'house', level: 1, say: ['ca', 'za'] },
+  { w: 'sapo', seq: ['sa', 'po'], icon: 'frog', level: 1 },
+  { w: 'pipa', seq: ['pi', 'pa'], icon: 'barrel', level: 1 },
+  { w: 'mesa', seq: ['me', 'sa'], icon: 'table', level: 1, say: ['me', 'za'] },
+  { w: 'dado', seq: ['da', 'do'], icon: 'die', level: 1 },
+  { w: 'sopa', seq: ['so', 'pa'], icon: 'soup', level: 1 },
+  { w: 'pato', seq: ['pa', 'to'], icon: 'duck', level: 1 },
+  { w: 'foca', seq: ['fo', 'ca'], icon: 'seal', level: 1 },
+  { w: 'bolo', seq: ['bo', 'lo'], icon: 'cake', level: 1 },
+  { w: 'rato', seq: ['ra', 'to'], icon: 'mouse', level: 1 },
+  { w: 'lobo', seq: ['lo', 'bo'], icon: 'wolf', level: 1 },
+  { w: 'banana', seq: ['ba', 'na', 'na'], icon: 'banana', level: 2 },
+  { w: 'tomate', seq: ['to', 'ma', 'te'], icon: 'tomato', level: 2 },
+  { w: 'macaco', seq: ['ma', 'ca', 'co'], icon: 'monkey', level: 2 },
+  { w: 'sapato', seq: ['sa', 'pa', 'to'], icon: 'shoe', level: 2 },
+  { w: 'boneca', seq: ['bo', 'ne', 'ca'], icon: 'doll', level: 2 },
+  { w: 'pipoca', seq: ['pi', 'po', 'ca'], icon: 'popcorn', level: 2 },
+  { w: 'janela', seq: ['ja', 'ne', 'la'], icon: 'window', level: 2 },
+  { w: 'camelo', seq: ['ca', 'me', 'lo'], icon: 'camel', level: 2 },
+  { w: 'borboleta', seq: ['bor', 'bo', 'le', 'ta'], icon: 'butterfly', level: 3 },
+  { w: 'tartaruga', seq: ['tar', 'ta', 'ru', 'ga'], icon: 'turtle', level: 3, say: ['tar', 'ta', '~ru', 'ga'] },
+  { w: 'bicicleta', seq: ['bi', 'ci', 'cle', 'ta'], icon: 'bicycle', level: 3 },
+  { w: 'elefante', seq: ['e', 'le', 'fan', 'te'], icon: 'elephant', level: 3 },
+  { w: 'telefone', seq: ['te', 'le', 'fo', 'ne'], icon: 'phone', level: 3 },
+  { w: 'chocolate', seq: ['cho', 'co', 'la', 'te'], icon: 'chocolate', level: 3 },
+  { w: 'dinossauro', seq: ['di', 'nos', 'sau', 'ro'], icon: 'dinosaur', level: 3, say: ['di', 'nos', 'sau', '~ro'] },
+  { w: 'limonada', seq: ['li', 'mo', 'na', 'da'], icon: 'lemonade', level: 3 },
+  { w: 'caranguejo', seq: ['ca', 'ran', 'gue', 'jo'], icon: 'crab', level: 3, say: ['ca', '~ran', 'gue', 'jo'] },
 ]
 
 export const EN_WORDS = [
-  { w: 'cat', icon: 'cat', level: 1 },
-  { w: 'dog', icon: 'dog', level: 1 },
-  { w: 'sun', icon: 'sun', level: 1 },
-  { w: 'hat', icon: 'hat', level: 1 },
-  { w: 'fox', icon: 'fox', level: 1 },
-  { w: 'pig', icon: 'pig', level: 2 },
-  { w: 'cup', icon: 'cup', level: 2 },
-  { w: 'hen', icon: 'hen', level: 2 },
-  { w: 'bug', icon: 'bug', level: 2 },
-  { w: 'van', icon: 'van', level: 2 },
-  { w: 'bus', icon: 'bus', level: 3 },
-  { w: 'box', icon: 'box', level: 3 },
-  { w: 'jet', icon: 'jet', level: 3 },
-  { w: 'bed', icon: 'bed', level: 3 },
-  { w: 'fish', icon: 'fish', level: 4 },
-  { w: 'star', icon: 'star', level: 4 },
-  { w: 'frog', icon: 'frog', level: 4 },
-  { w: 'duck', icon: 'duck', level: 4 },
-  { w: 'ship', icon: 'ship', level: 4 },
-  { w: 'crab', icon: 'crab', level: 4 },
-  { w: 'drum', icon: 'drum', level: 4 },
+  { w: 'cat', seq: ['c', 'a', 't'], icon: 'cat', level: 1 },
+  { w: 'dog', seq: ['d', 'o', 'g'], icon: 'dog', level: 1 },
+  { w: 'sun', seq: ['s', 'u', 'n'], icon: 'sun', level: 1 },
+  { w: 'hat', seq: ['h', 'a', 't'], icon: 'hat', level: 1 },
+  { w: 'fox', seq: ['f', 'o', 'x'], icon: 'fox', level: 1 },
+  { w: 'pig', seq: ['p', 'i', 'g'], icon: 'pig', level: 1 },
+  { w: 'cup', seq: ['c', 'u', 'p'], icon: 'cup', level: 1 },
+  { w: 'hen', seq: ['h', 'e', 'n'], icon: 'hen', level: 1 },
+  { w: 'bug', seq: ['b', 'u', 'g'], icon: 'bug', level: 1 },
+  { w: 'van', seq: ['v', 'a', 'n'], icon: 'van', level: 1 },
+  { w: 'bus', seq: ['b', 'u', 's'], icon: 'bus', level: 1 },
+  { w: 'box', seq: ['b', 'o', 'x'], icon: 'box', level: 1 },
+  { w: 'jet', seq: ['j', 'e', 't'], icon: 'jet', level: 1 },
+  { w: 'bed', seq: ['b', 'e', 'd'], icon: 'bed', level: 1 },
+  { w: 'fish', seq: ['f', 'i', 'sh'], icon: 'fish', level: 2 },
+  { w: 'star', seq: ['s', 't', 'ar'], icon: 'star', level: 2 },
+  { w: 'duck', seq: ['d', 'u', 'ck'], icon: 'duck', level: 2 },
+  { w: 'ship', seq: ['sh', 'i', 'p'], icon: 'ship', level: 2 },
+  { w: 'sheep', seq: ['sh', 'ee', 'p'], icon: 'sheep', level: 2 },
+  { w: 'frog', seq: ['f', 'r', 'o', 'g'], icon: 'frog', level: 3 },
+  { w: 'crab', seq: ['c', 'r', 'a', 'b'], icon: 'crab', level: 3 },
+  { w: 'drum', seq: ['d', 'r', 'u', 'm'], icon: 'drum', level: 3 },
+  { w: 'train', seq: ['t', 'r', 'ai', 'n'], icon: 'train', level: 3 },
+  { w: 'snail', seq: ['s', 'n', 'ai', 'l'], icon: 'snail', level: 3 },
+  { w: 'truck', seq: ['t', 'r', 'u', 'ck'], icon: 'truck', level: 3 },
+  { w: 'crown', seq: ['c', 'r', 'ow', 'n'], icon: 'crown', level: 3 },
+  { w: 'plant', seq: ['p', 'l', 'a', 'n', 't'], icon: 'plant', level: 4 },
 ]
 
+// Levels 1-3 each have their own words, one step longer each time; level 4
+// mixes the longer ones and adds pieces that don't belong (EXTRA_PIECES)
 export function wordsFor(locale, level) {
   const pool = locale === 'pt-PT' ? PT_WORDS : EN_WORDS
-  return pool.filter((x) => x.level <= level)
+  return pool.filter((x) => (level === 4 ? x.level >= 2 : x.level === level))
+}
+
+const EXTRA_PIECES = 2
+
+// the pieces to offer: { s: what is written, say: its clip }
+export function piecesFor(locale, level, word) {
+  const own = word.seq.map((p, i) => ({ s: p, say: (word.say || word.seq)[i] }))
+  if (level !== 4) return shuffle(own)
+  const all = (locale === 'pt-PT' ? PT_WORDS : EN_WORDS).flatMap((x) => x.seq)
+  const others = [...new Set(all)].filter((p) => !word.seq.includes(p))
+  return shuffle([...own, ...sample(others, EXTRA_PIECES).map((p) => ({ s: p, say: p }))])
 }
 
 // treats for feed-the-dragon and more-or-less; each needs itemWords in both dicts
@@ -93,10 +123,17 @@ export const ODD_CLOSE = [
   { k: 'fruit', group: ['apple', 'banana', 'grapes'], odd: ['carrot'] },
 ]
 
-export const WEATHERS = [
-  { k: 'sun', gear: 'glasses' },
-  { k: 'rain', gear: 'umbrella' },
-  { k: 'snow', gear: 'scarf' },
+export const BEAD_SHAPES = ['circle', 'square', 'triangle']
+
+// dress the dragon (GAM-07): each place has a picture, a sound (public/sounds)
+// and the things that fit. `avoid`: things of other places that would fit too,
+// so they are never offered here as wrong ones.
+export const PLACES = [
+  { k: 'beach', fits: ['swimsuit', 'sunscreen', 'sunglasses', 'bucket'], avoid: ['kite', 'sailboat', 'pinwheel', 'umbrella'] },
+  { k: 'storm', fits: ['umbrella', 'raincoat', 'boots'], avoid: [] },
+  { k: 'windy', fits: ['kite', 'pinwheel', 'sailboat'], avoid: ['raincoat', 'scarf', 'beanie', 'gloves', 'sunglasses'] },
+  { k: 'snowy', fits: ['snowboard', 'gloves', 'beanie', 'scarf'], avoid: ['boots', 'sunglasses', 'sunscreen', 'raincoat'] },
+  { k: 'night', fits: ['pyjamas', 'teddy', 'torch'], avoid: [] },
 ]
 
 export function pick(arr) {
@@ -189,4 +226,10 @@ export function range(lo, hi) {
 
 export function randInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1))
+}
+
+// a number to tap: the right one and `n - 1` close wrong ones, from 1 up
+export function numberChoices(right, n = 3) {
+  const near = [1, 2, 3].flatMap((d) => [right - d, right + d]).filter((x) => x >= 1)
+  return shuffle([right, ...sample(near.slice(0, 4), n - 1)])
 }

@@ -29,6 +29,7 @@ export default function ActivityPicker({ pillar, onExit, onOpen }) {
               aria-label={gameName(t, id)}
             >
               <Icon name={GAMES[id].icon} size={84} />
+              <span className="card-name">{gameName(t, id)}</span>
             </button>
           )
         })}

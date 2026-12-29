@@ -3,11 +3,14 @@
 export const GAMES = {
   'letter-sounds': { pillar: 'reading', skill: 'read.letter', icon: 'letterTile' },
   'word-builder': { pillar: 'reading', skill: 'read.word', icon: 'house' },
+  'first-sound': { pillar: 'reading', skill: 'read.first', icon: 'ball' },
   'count-feed': { pillar: 'math', skill: 'math.count', icon: 'apple' },
   'more-less': { pillar: 'math', skill: 'math.moreless', icon: 'star' },
+  'add-up': { pillar: 'math', skill: 'math.add', icon: 'plus' },
+  'take-away': { pillar: 'math', skill: 'math.sub', icon: 'minus' },
   'pattern-beads': { pillar: 'thinking', skill: 'think.pattern', icon: 'beads' },
   'odd-one-out': { pillar: 'thinking', skill: 'think.odd', icon: 'puzzle' },
-  'dress-dragon': { pillar: 'creative', skill: null, name: 'dressDragon', icon: 'umbrella' },
+  'dress-dragon': { pillar: 'creative', skill: null, name: 'dressDragon', icon: 'swimsuit' },
 }
 
 // the game's name in the parent's language (parent screens, screen readers)

@@ -1,5 +1,5 @@
-// The mascot: one SVG dragon with moods and optional dress-up accessories.
-export default function Dragon({ mood = 'happy', size = 160, accessory = null }) {
+// The mascot: one SVG dragon with moods.
+export default function Dragon({ mood = 'happy', size = 160 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 160 160" className={`dragon dragon-${mood}`} aria-hidden="true">
       {/* tail */}
@@ -44,26 +44,6 @@ export default function Dragon({ mood = 'happy', size = 160, accessory = null })
       {/* feet */}
       <ellipse cx="60" cy="137" rx="13" ry="7" fill="#5aa64e" />
       <ellipse cx="100" cy="137" rx="13" ry="7" fill="#5aa64e" />
-      {/* accessories (dress-up game) */}
-      {accessory === 'glasses' && (
-        <g>
-          <circle cx="66" cy="52" r="10.5" fill="rgba(74,144,224,0.3)" stroke="#3a4150" strokeWidth="3" />
-          <circle cx="94" cy="52" r="10.5" fill="rgba(74,144,224,0.3)" stroke="#3a4150" strokeWidth="3" />
-          <path d="M76.5 52 L83.5 52" stroke="#3a4150" strokeWidth="3" />
-        </g>
-      )}
-      {accessory === 'scarf' && (
-        <g>
-          <rect x="44" y="84" width="72" height="15" rx="7.5" fill="#8b5cf6" stroke="#6d3fd1" strokeWidth="2" />
-          <rect x="94" y="92" width="15" height="28" rx="7" fill="#7443e0" stroke="#6d3fd1" strokeWidth="2" />
-        </g>
-      )}
-      {accessory === 'umbrella' && (
-        <g transform="translate(118 34)">
-          <path d="M0 20 Q14 -4 28 20 Z" fill="#e05252" stroke="#b93a3a" strokeWidth="2" />
-          <line x1="14" y1="20" x2="14" y2="46" stroke="#7a4a21" strokeWidth="3" strokeLinecap="round" />
-        </g>
-      )}
       {mood === 'sleepy' && (
         <g fill="#8aa0b8" fontFamily="sans-serif">
           <text x="126" y="30" fontSize="16">z</text>

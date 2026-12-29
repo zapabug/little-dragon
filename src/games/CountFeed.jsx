@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { speak, sfx } from '../lib/audio.js'
+import { useCallback, useEffect, useState } from 'react'
+import { speak, speakSequence, sfx } from '../lib/audio.js'
 import { COUNTABLES, drawFresh, randInt, range, takeFresh } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import Dragon from '../components/Dragon.jsx'
@@ -32,12 +32,12 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   const [shake, setShake] = useState(false)
   const later = useTimeout()
   const words = t.itemWords[round.item]
-  const ask = () => speak(`${t.countSentence(round.n, words)}. ${t.countDone}`, locale)
+  const ask = useCallback(() => speakSequence([`${t.countSentence(round.n, words)}.`, t.countDone], locale), [round, locale, t, words])
 
   useEffect(() => {
-    const id = setTimeout(() => speak(`${t.countSentence(round.n, words)}. ${t.countDone}`, locale), 400)
+    const id = setTimeout(ask, 400)
     return () => clearTimeout(id)
-  }, [round, locale, t, words])
+  }, [ask])
 
   function feed(i) {
     if (done || plate.includes(i)) return
@@ -72,7 +72,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
     sfx.tryAgain()
     setShake(true)
     later(() => setShake(false), 400)
-    later(() => speak(`${t.countAgain} ${t.countSentence(round.n, words)}.`, locale), 350)
+    later(() => speakSequence([t.countAgain, `${t.countSentence(round.n, words)}.`], locale), 350)
   }
 
   return (

@@ -200,6 +200,20 @@ button {
   background: linear-gradient(160deg, #ffe4a1, #ffd97d);
 }
 
+/* areas and games show their name (MIS-02) */
+.pillar-card,
+.tile-btn {
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+.card-name {
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
 /* BEH-18: a game that waits for a learning game */
 .gray {
   filter: grayscale(1);
@@ -349,6 +363,8 @@ button {
 }
 .prompt-row {
   display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 /* letter game */
@@ -366,6 +382,19 @@ button {
   font-weight: 800;
   color: var(--blue-deep);
   text-transform: lowercase;
+}
+.prompt-row .letter-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.options-row.four {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.options-row.four .letter-card {
+  width: clamp(68px, 19vw, 110px);
+  height: clamp(68px, 19vw, 110px);
 }
 .letter-card.done {
   background: #d9f2d0;
@@ -543,6 +572,66 @@ button {
   background: #d9f2d0;
 }
 
+.panels.three {
+  gap: 8px;
+}
+.panels.three .side-panel {
+  width: clamp(98px, 29vw, 200px);
+  padding: 8px 4px;
+}
+
+/* adding and taking away */
+.sum-line {
+  display: flex;
+  gap: 16px;
+  font-size: clamp(2.4rem, 10vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--blue-deep);
+}
+.sum-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.sum-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: min(320px, 88vw);
+  padding: 8px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.sum-row.add .sum-group {
+  animation: together 0.6s ease 0.5s both;
+}
+.sum-row.add .sum-group:last-child {
+  --from: 40px;
+}
+.sum-treat {
+  background: none;
+  padding: 3px;
+  border-radius: 14px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.sum-treat.counted {
+  background: #d9f2d0;
+}
+.sum-treat.gone {
+  opacity: 0.18;
+  transform: scale(0.7);
+}
+@keyframes together {
+  from {
+    transform: translateX(var(--from, -40px));
+  }
+}
+
 /* pattern beads */
 .beads-row {
   display: flex;
@@ -561,6 +650,17 @@ button {
   height: clamp(30px, 8vw, 44px);
   border-radius: 50%;
   display: inline-block;
+}
+.bead.square {
+  border-radius: 12%;
+}
+.bead.triangle {
+  border-radius: 0;
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.bead.big {
+  width: 72%;
+  height: 72%;
 }
 .bead-q {
   background: #fff;
@@ -581,8 +681,12 @@ button {
 .bead-btn {
   width: clamp(56px, 15vw, 78px);
   height: clamp(56px, 15vw, 78px);
-  border-radius: 50%;
+  border-radius: var(--radius);
+  background: #fff;
   box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* odd one out */
@@ -613,21 +717,46 @@ button {
 }
 
 /* dress the dragon */
-.weather-big {
+.place {
   display: inline-flex;
   align-items: center;
   gap: 14px;
 }
 .dragon-stage {
   display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.needs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.need {
+  width: 66px;
+  height: 66px;
+  border: 3px dashed #d9c9ae;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.need.filled {
+  border: 0;
+  animation: pop 0.25s ease;
 }
 .gear-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: clamp(12px, 3vw, 24px);
 }
+.gear-btn.used {
+  opacity: 0.2;
+}
 .gear-btn {
-  width: clamp(88px, 24vw, 120px);
-  height: clamp(88px, 24vw, 120px);
+  width: clamp(84px, 23vw, 116px);
+  height: clamp(84px, 23vw, 116px);
   border-radius: var(--radius);
   background: #fff;
   box-shadow: var(--shadow);
@@ -982,6 +1111,7 @@ button {
 }
 .chip.speaking,
 .slot.speaking,
+.odd-card.speaking,
 .slots.speaking .slot {
   box-shadow:
     0 0 0 4px var(--speaking),
@@ -1060,5 +1190,33 @@ button {
   100% {
     transform: translateY(105vh) rotate(340deg);
     opacity: 0.85;
+  }
+}
+
+/* short phones: the fullest dress-up round (3 to find, 5 offered) still fits */
+@media (max-height: 740px) {
+  .place .pic {
+    width: 88px;
+    height: 88px;
+  }
+  .dragon-stage .dragon {
+    width: 112px;
+    height: 112px;
+  }
+  .need {
+    width: 50px;
+    height: 50px;
+  }
+  .need .pic {
+    width: 44px;
+    height: 44px;
+  }
+  .gear-btn {
+    width: 78px;
+    height: 78px;
+  }
+  .gear-btn .pic {
+    width: 60px;
+    height: 60px;
   }
 }

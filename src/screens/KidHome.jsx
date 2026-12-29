@@ -46,6 +46,7 @@ export default function KidHome({ onParent, onPillar }) {
               aria-label={t.pillarNames[p]}
             >
               <Icon name={PILLAR_ICON[p]} size={76} />
+              <span className="card-name">{t.pillarNames[p]}</span>
             </button>
           )
         })}

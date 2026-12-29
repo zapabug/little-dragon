@@ -35,12 +35,12 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
   const spokenAt = useSpokenAt()
   const soundId = `sound:${round.word.w}`
   const alive = useRef(true)
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    alive.current = true // StrictMode (dev) runs the cleanup once on mount
+    return () => {
       alive.current = false
-    },
-    [],
-  )
+    }
+  }, [])
 
   useEffect(() => {
     const id = setTimeout(() => speak(round.word.w, locale), 350)

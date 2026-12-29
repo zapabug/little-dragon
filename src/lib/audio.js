@@ -59,6 +59,10 @@ export const sfx = {
 // "pt-BR" first, so a Brazilian voice is never a fallback for pt-PT.
 const CLOSEST = { 'pt-PT': ['pt'], 'en-CA': ['en-US'] }
 
+// the list loads in the background; asking once at start has it ready by the
+// time the child taps something
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.getVoices()
+
 function pickVoice(lang) {
   try {
     const tag = (v) => v.lang.replace('_', '-').toLowerCase()

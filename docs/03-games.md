@@ -1,6 +1,6 @@
 # 03 — Games
 
-All numbers are INHERITED from v0.1.0. In every scored game `ok` means right with no wrong tap (BEH-01).
+Numbers without a date or a note come from v0.1.0. In every scored game `ok` means right with no wrong tap (BEH-01).
 
 **GAM-00 (all games): no repeats.** A game never asks again what it asked in the round before. Each game
 draws its target (letter, word, treat and count, weather, odd-one-out category and intruder) from a shuffled

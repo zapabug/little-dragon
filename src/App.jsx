@@ -56,7 +56,7 @@ export default function App() {
 
   if (screen.name === 'parent') return <ParentZone onExit={() => setScreen({ name: 'home' })} />
 
-  // MIS-06: at the cap play pauses on every kid screen. The game or picker
+  // BEH-10: at the cap play pauses on every kid screen. The game or picker
   // unmounts under the overlay; after a parent's extension it opens again.
   if (windDownDue()) return <WindDown t={t} locale={locale} onParent={() => setScreen({ name: 'parent' })} />
 

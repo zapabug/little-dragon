@@ -88,7 +88,7 @@ poisoned submissions can't skew cohort averages.
 ### Dragon companion (experimental local LLM)
 
 The Parent Zone can switch on an on-device LLM ("dragon brain") that gives the
-dragon a livelier voice (greetings, cheers) and picks small variations for the
+dragon a livelier voice (cheers) and picks small variations for the
 next round — which word to build, how many treats to ask for. Two providers,
 auto-detected, with graceful fallback to the scripted pools:
 

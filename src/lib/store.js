@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 const KEY = 'little-dragon-v1'
 
-// wind-down (MIS-06, BEH-10): play pauses after WIND_DOWN_MIN of open session;
+// wind-down (BEH-10, PAR-12): play pauses after WIND_DOWN_MIN of open session;
 // a parent hold grants EXTEND_MIN more, counted from the moment of the hold
 export const WIND_DOWN_MIN = 15
 export const EXTEND_MIN = 5

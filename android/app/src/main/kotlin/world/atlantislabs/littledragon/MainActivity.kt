@@ -11,7 +11,7 @@ import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
-/** A shell around the web app. Every file comes from inside the app (assets/web). */
+/** A shell around the web app. Its files come from inside the app (assets/web); see FILE_BY_HASH for the one exception. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
 
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     }
 
     private inner class Page : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val path = request.url.path.orEmpty().trimStart('/').ifEmpty { "index.html" }
             if (request.url.host == HOST && ".." !in path) {
                 try {
@@ -42,6 +42,8 @@ class MainActivity : Activity() {
                     // not one of ours: 404 below
                 }
             }
+            val download = request.url.scheme == "https" && request.url.host != HOST && request.method == "GET"
+            if (download && FILE_BY_HASH.matches(request.url.path.orEmpty())) return null // from the network
             return WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         }
 
@@ -71,6 +73,7 @@ class MainActivity : Activity() {
         const val HOME = "https://$HOST/"
         const val BACK = "(()=>{const b=document.querySelector('.activity-top .round-btn, .dashboard-top .round-btn, .parent-gate .round-btn');" +
             "if(b)b.click();return !!b})()"
+        val FILE_BY_HASH = Regex("/[0-9a-f]{64}") // a game a parent downloads (docs/08 NAP-16); the page checks the hash
         val TYPES = mapOf(
             "html" to "text/html", "js" to "text/javascript", "css" to "text/css", "json" to "application/json",
             "webp" to "image/webp", "svg" to "image/svg+xml", "png" to "image/png", "mp3" to "audio/mpeg",

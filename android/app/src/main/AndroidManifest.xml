@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permissions, not even the internet: the whole app is inside, and nothing can leave it.
+<!-- The internet is only for finding and downloading games in the Parent Zone (docs/08 NAP-16).
      No backup either: what a child played stays on this phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application

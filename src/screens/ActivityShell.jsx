@@ -186,7 +186,9 @@ export default function ActivityShell({ id, onExit }) {
   }
 
   const gray = isGray(app, id) // the open time ran out during the set (BEH-18)
-  const override = planRef.current ? planRef.current.tweak : null
+  // CMP-07: a tweak is for the next round, so never for the first one, even
+  // when it arrives during the greet
+  const override = round > 0 && planRef.current ? planRef.current.tweak : null
 
   return (
     <div className="activity">

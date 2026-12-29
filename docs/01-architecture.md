@@ -60,7 +60,7 @@ field inside `profile`, `companion`, `learnFirst` or `playTime` does not.
 
 Adding a game takes five changes: the component in `src/games/`, an entry in `GAMES` (`games.js`), an entry
 in `GAME_COMPONENTS` (`ActivityShell.jsx`), and, if it has levels, a `skill` in its `GAMES` entry plus a
-`skillNames` label in both dicts in `i18n.js`. Interface art goes into the `ART` map in `Icons.jsx`. A picture for a
+`skillNames` label (without levels: a `name` plus an `a11y` label) in both dicts in `i18n.js`. Interface art goes into the `ART` map in `Icons.jsx`. A picture for a
 word, treat or item is generated with `tools/pics` (see its README) as `src/assets/pics/<name>.webp`: `Icon` shows
 the picture for a name that has one, and the SVG otherwise (`drawn` forces the SVG).
 

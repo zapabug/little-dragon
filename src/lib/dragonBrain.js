@@ -210,7 +210,7 @@ function validateTweak(game, tweak, locale, level) {
   }
   if (game === 'count-feed') {
     const [lo, hi] = COUNT_RANGE[level] || COUNT_RANGE[2]
-    const n = Number(tweak.n)
+    const { n } = tweak
     return Number.isInteger(n) && n >= lo && n <= hi ? { n } : null
   }
   return null

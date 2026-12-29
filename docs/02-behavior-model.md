@@ -6,7 +6,7 @@ Numbers without a date or a note come from v0.1.0 (see docs/00).
 
 | ID | Rule |
 | --- | --- |
-| BEH-01 | A round succeeds (`ok`) only when the child got it right with no wrong tap. A wrong tap plays `tryAgain` and the round goes on; the child can always finish. |
+| BEH-01 | A round succeeds (`ok`) only when the child got it right with no wrong tap. A wrong tap plays `tryAgain`, gives a hint (BEH-21) and the round goes on; the child can always finish. |
 | BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }` (kept on the device and shown to no one; only the draft in docs/06 would use it), counts the round toward its set (BEH-16), adds 1 star and bumps the session round count. The creative game records no attempt and has no level: it adds 1 star and bumps the session round count (its rounds count as play time in the session history). |
 | BEH-03 | After success the next round starts 1100 ms later, or 2000 ms later when the companion has a cheer to speak. After the last round of a set, the set ends instead (BEH-16). |
 
@@ -16,6 +16,8 @@ Numbers without a date or a note come from v0.1.0 (see docs/00).
 | --- | --- |
 | BEH-04 | Each skill has a level from 1 to 4. It changes only when a set of 5 rounds ends: 4 or 5 clean rounds → up 1; 0 or 1 → down 1; otherwise it stays. (The 4-of-5 gate is from Zapa's research report; it replaces the round-by-round staircase, Zapa 2026-12-16.) |
 | BEH-16 | A game is played in sets of 5 rounds. After the 5th round the set ends: the dragon celebrates and says "Conseguiste! Muito bem!" / "You did it! Well done!" (`setDone`) (plus "Novo desafio!" / "A new challenge!" after a level up), and a path of four stones shows the skill's level, lit up to the current one. The child taps ▶ for another set (at the new level) or ← to leave. While playing, small stones at the top show the level and the round dots of the set. The creative game also ends after 5 rounds, without stones. A set cut short (← or the wind-down overlay) is kept for that game until the session ends: coming back to the game, also after "A little longer", carries on with the rounds already played (a new round is drawn; the one cut short is not replayed). |
+| BEH-20 | A set feels like a wave (Zapa, 2026-12-29: "it gets harder and a bit easy before getting harder again"). In a game with levels the 5 rounds run at: one level easier, the level, the level, one level easier (a breather), one level harder; always between 1 and 4. The stones keep showing the skill's level, and BEH-04 counts all 5 rounds. After a level up the next set therefore starts at the level the child just mastered. |
+| BEH-21 | Hints teach; a round can't be passed by tapping everything (Zapa, 2026-12-29: "learning by play, not just guessing until passing"). After a wrong tap the choices wait (at least 1 s) while the game shows how to find the answer: letters and first sound say what was tapped and what to look for; word builder says the tapped piece, the word and the piece to find; odd one out names each picture; more or less counts each group; adding and taking away count the treats; feed the dragon counts the plate; beads read the row aloud with each repeat in its own band. From the second miss the right answer is pointed out, and the child taps it. Such a round counts as a miss (BEH-01). |
 | BEH-05 | Starting level by age band: 3 → 1, 4 → 2, 5 → 3. A missing age band counts as 4. |
 
 ## Time played and learn first

@@ -14,6 +14,7 @@
 | `src/lib/store.js` | State, persistence, sessions, adaptive levels |
 | `src/lib/games.js` | Game registry: id → pillar, skill, picker icon |
 | `src/lib/learnFirst.js` | Which games are shown and which are gray (BEH-18, BEH-19) |
+| `src/lib/useHelp.js` | Hints after a wrong tap (BEH-21) |
 | `src/lib/useGrayTap.js` | What a tap on a gray game does (BEH-18) |
 | `src/lib/usePlayClock.js` | Counts the time played per game (BEH-17) |
 | `src/lib/content.js` | Word, item, colour and category pools; random helpers |

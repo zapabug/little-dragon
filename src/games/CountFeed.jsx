@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { speak, speakSequence, sfx } from '../lib/audio.js'
+import { speak, speakSequence } from '../lib/audio.js'
 import { COUNTABLES, drawFresh, randInt, range, takeFresh } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
+import { useHelp } from '../lib/useHelp.js'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
 
@@ -26,10 +27,9 @@ function makeRound(level, override) {
 export default function CountFeed({ locale, t, level, override, onDone }) {
   const [round] = useState(() => makeRound(level, override))
   const [plate, setPlate] = useState([]) // tray positions now on the plate
-  const [missed, setMissed] = useState(false)
+  const help = useHelp(locale)
   const [taps, setTaps] = useState(0)
   const [done, setDone] = useState(false)
-  const [shake, setShake] = useState(false)
   const later = useTimeout()
   const words = t.itemWords[round.item]
   const ask = useCallback(() => speakSequence([`${t.countSentence(round.n, words)}.`, t.countDone], locale), [round, locale, t, words])
@@ -40,7 +40,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   }, [ask])
 
   function feed(i) {
-    if (done || plate.includes(i)) return
+    if (done || help.locked || plate.includes(i)) return
     const next = [...plate, i]
     setPlate(next)
     setTaps((x) => x + 1)
@@ -48,7 +48,7 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   }
 
   function takeBack(i) {
-    if (done) return
+    if (done || help.locked) return
     const next = plate.filter((x) => x !== i)
     setPlate(next)
     setTaps((x) => x + 1)
@@ -57,29 +57,26 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
 
   // tapping the dragon says "I'm done"
   function serve() {
-    if (done) return
+    if (done || help.locked) return
     if (plate.length === 0) {
       ask()
       return
     }
     if (plate.length === round.n) {
       setDone(true)
-      later(() => onDone(!missed, { taps: taps + 1 }), 600)
+      later(() => onDone(help.misses === 0, { taps: taps + 1 }), 600)
       return
     }
-    setMissed(true)
     setTaps((x) => x + 1)
-    sfx.tryAgain()
-    setShake(true)
-    later(() => setShake(false), 400)
-    later(() => speakSequence([t.countAgain, `${t.countSentence(round.n, words)}.`], locale), 350)
+    // the hint: count what is on the plate, then the request again
+    help.miss('dragon', [t.countAgain, ...plate.map((_, i) => t.countWord(i + 1, words)), `${t.countSentence(round.n, words)}.`])
   }
 
   return (
     <div className="game">
       <div className="count-head">
         <button
-          className={`dragon-btn ${shake ? 'shake' : ''} ${plate.length && !done ? 'ready' : ''}`}
+          className={`dragon-btn ${help.shaking ? 'shake' : ''} ${plate.length && !done ? 'ready' : ''}`}
           onClick={serve}
           aria-label={t.a11y.dragon}
         >
@@ -91,11 +88,15 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
         </div>
       </div>
       <div className={`plate ${round.tray > 8 ? 'many' : ''}`}>
-        {plate.map((i) => (
-          <button key={i} className="plate-item" onClick={() => takeBack(i)} disabled={done} aria-label={t.a11y.takeBack}>
+        {plate.map((i, k) => (
+          <button key={i} className={`plate-item ${help.show && k >= round.n ? 'over' : ''} ${help.litAt >= 1 && k < help.litAt && help.litAt <= plate.length ? 'counted' : ''}`} onClick={() => takeBack(i)} disabled={done} aria-label={t.a11y.takeBack}>
             <Icon name={round.item} size={44} />
           </button>
         ))}
+        {/* second miss: empty places show how many are still to come */}
+        {help.show && plate.length < round.n
+          ? [...Array(round.n - plate.length)].map((_, i) => <span key={`gap-${i}`} className="plate-gap" />)
+          : null}
       </div>
       <div className={`tray-grid ${round.tray > 8 ? 'many' : ''}`}>
         {[...Array(round.tray)].map((_, i) => (

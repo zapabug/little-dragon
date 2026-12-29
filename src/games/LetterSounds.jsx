@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { speakSequence, sfx } from '../lib/audio.js'
+import { speakSequence } from '../lib/audio.js'
 import { dict } from '../lib/i18n.js'
 import { drawFresh, sample, shuffle } from '../lib/content.js'
+import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
 // GAM-01: the letter is said again once, REPEAT_MS after it ended, if nothing was tapped
@@ -23,9 +24,8 @@ function makeRound(locale, level) {
 // Audio prompt, tap the letter. The wordless UI: the voice asks, the child taps.
 export default function LetterSounds({ locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(locale, level))
-  const [wrong, setWrong] = useState(0)
+  const help = useHelp(locale)
   const [done, setDone] = useState(false)
-  const [shakeIdx, setShakeIdx] = useState(null)
   const tapped = useRef(false)
 
   // the sound, then a word that starts with it
@@ -49,17 +49,16 @@ export default function LetterSounds({ locale, t, level, onDone }) {
     }
   }, [say])
 
-  function tap(letter, idx) {
-    if (done) return
+  function tap(letter) {
+    if (done || help.locked) return
     tapped.current = true
     if (letter === round.target) {
       setDone(true)
-      onDone(wrong === 0, { taps: wrong + 1 })
+      onDone(help.misses === 0, { taps: help.misses + 1 })
     } else {
-      sfx.tryAgain()
-      setWrong((w) => w + 1)
-      setShakeIdx(idx)
-      setTimeout(() => setShakeIdx(null), 400)
+      // the hint: what the tapped letter is, then the one to find
+      const name = (l) => ({ text: l, clip: `sound:${l}` })
+      help.miss(letter, [name(letter), t.letterWords[letter], t.hintFind, name(round.target), t.letterWords[round.target]])
     }
   }
 
@@ -71,11 +70,11 @@ export default function LetterSounds({ locale, t, level, onDone }) {
         </button>
       </div>
       <div className="options-row">
-        {round.options.map((letter, i) => (
+        {round.options.map((letter) => (
           <button
             key={letter}
-            className={`letter-card ${shakeIdx === i ? 'shake' : ''} ${done ? 'done' : ''}`}
-            onClick={() => tap(letter, i)}
+            className={`letter-card ${help.shaking === letter ? 'shake' : ''} ${done && letter === round.target ? 'done' : ''} ${help.show && letter === round.target ? 'show' : ''} ${help.litAt >= 0 && letter === (help.litAt < 2 ? help.last : round.target) ? 'speaking' : ''}`}
+            onClick={() => tap(letter)}
           >
             {letter}
           </button>

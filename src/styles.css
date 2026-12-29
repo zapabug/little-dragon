@@ -638,7 +638,7 @@ button {
   flex-wrap: wrap; /* long level-4 rows wrap on small phones */
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px 0;
   max-width: 92vw;
   background: #fff;
   border-radius: 30px;
@@ -651,6 +651,16 @@ button {
   border-radius: 50%;
   display: inline-block;
 }
+.bead-spot {
+  display: inline-flex;
+  padding: 5px 4px;
+}
+.bead-spot.band-a {
+  background: #ffe9b8;
+}
+.bead-spot.band-b {
+  background: #d3e8fb;
+}
 .bead.square {
   border-radius: 12%;
 }
@@ -659,8 +669,8 @@ button {
   clip-path: polygon(50% 4%, 100% 96%, 0 96%);
 }
 .bead.big {
-  width: 72%;
-  height: 72%;
+  width: clamp(38px, 10vw, 54px);
+  height: clamp(38px, 10vw, 54px);
 }
 .bead-q {
   background: #fff;
@@ -687,6 +697,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
 }
 
 /* odd one out */
@@ -732,17 +743,19 @@ button {
   flex-direction: column;
   gap: 6px;
 }
+.dragon-stage .dragon {
+  overflow: visible; /* a kite or umbrella reaches past the edge */
+  margin: 26px 34px 0;
+}
 .need {
-  width: 66px;
-  height: 66px;
+  width: 24px;
+  height: 24px;
   border: 3px dashed #d9c9ae;
   border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 .need.filled {
   border: 0;
+  background: var(--green);
   animation: pop 0.25s ease;
 }
 .gear-row {
@@ -1131,6 +1144,56 @@ button {
   }
 }
 
+/* ---------- hints (BEH-21) ---------- */
+/* from the second miss: the right answer is pointed out */
+.show {
+  outline: 5px solid var(--yellow-deep);
+  outline-offset: 3px;
+  animation: nudge 1.2s ease-in-out infinite;
+}
+.letter-card.speaking,
+.side-panel.speaking {
+  box-shadow:
+    0 0 0 4px var(--speaking),
+    var(--shadow);
+}
+.bead-spot.lit .bead {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 3px var(--speaking);
+}
+.bead-spot.lit .bead.triangle {
+  filter: brightness(1.15);
+}
+.side-panel {
+  position: relative;
+}
+.group-count {
+  position: absolute;
+  bottom: 6px;
+  right: 12px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--blue-deep);
+}
+.plate-item.counted {
+  background: #d9f2d0;
+  border-radius: 12px;
+}
+.plate-item.over {
+  opacity: 0.35;
+}
+.plate-gap {
+  width: 40px;
+  height: 40px;
+  border: 3px dashed var(--yellow-deep);
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .show {
+    animation: none;
+  }
+}
+
 /* ---------- animations ---------- */
 @keyframes nudge {
   0%,
@@ -1200,16 +1263,8 @@ button {
     height: 88px;
   }
   .dragon-stage .dragon {
-    width: 112px;
-    height: 112px;
-  }
-  .need {
-    width: 50px;
-    height: 50px;
-  }
-  .need .pic {
-    width: 44px;
-    height: 44px;
+    width: 138px;
+    height: 138px;
   }
   .gear-btn {
     width: 78px;

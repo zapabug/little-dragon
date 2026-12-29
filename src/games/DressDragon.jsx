@@ -70,12 +70,10 @@ export default function DressDragon({ locale, t, played, onDone }) {
         </button>
       </div>
       <div className="dragon-stage">
-        <Dragon size={140} />
+        <Dragon size={170} wearing={found} />
         <div className="needs">
-          {round.need.map((_, i) => (
-            <span key={i} className={`need ${found[i] ? 'filled' : ''}`}>
-              {found[i] ? <Icon name={found[i]} size={58} /> : null}
-            </span>
+          {round.need.map((x, i) => (
+            <span key={x} className={`need ${found[i] ? 'filled' : ''}`} />
           ))}
         </div>
       </div>

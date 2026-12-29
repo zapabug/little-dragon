@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { speak, sfx } from '../lib/audio.js'
+import { speak } from '../lib/audio.js'
 import { COUNTABLES, drawFresh, freshLayout, numberChoices, randInt } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
+import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
 // the largest number of treats per level; level 4 shows numerals only
@@ -23,15 +24,14 @@ function makeRound(op, level) {
 function AddTake({ op, locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(op, level))
   const [counted, setCounted] = useState([])
-  const [wrong, setWrong] = useState(0)
+  const help = useHelp(locale)
   const [done, setDone] = useState(false)
   const [eaten, setEaten] = useState(false)
-  const [shakeNum, setShakeNum] = useState(null)
   const later = useTimeout()
   const { a, b, right, item } = round
   const line = op === 'add' ? t.addAsk(a, b) : t.takeAsk(a, b)
   const words = t.itemWords[item]
-  const treats = level < 4 || wrong > 0 // numerals only, until a wrong tap
+  const treats = level < 4 || help.misses > 0 // numerals only, until a wrong tap
 
   useEffect(() => {
     const ids = [setTimeout(() => speak(line, locale), 350), setTimeout(() => setEaten(true), 1300)]
@@ -39,24 +39,22 @@ function AddTake({ op, locale, t, level, onDone }) {
   }, [line, locale])
 
   function count(i) {
-    if (done) return
+    if (done || help.locked) return
     const next = counted.includes(i) ? [i] : [...counted, i] // a second tap starts over
     setCounted(next)
     speak(t.countWord(next.length, words), locale)
   }
 
   function answer(n) {
-    if (done) return
+    if (done || help.locked) return
     if (n === right) {
       setDone(true)
       speak(t.countWord(n, words), locale)
-      later(() => onDone(wrong === 0, { taps: wrong + 1 }), 700)
+      later(() => onDone(help.misses === 0, { taps: help.misses + 1 }), 700)
     } else {
-      sfx.tryAgain()
-      setWrong((w) => w + 1)
+      // the hint: the treats counted one by one, then the question again
       setCounted([])
-      setShakeNum(n)
-      later(() => setShakeNum(null), 400)
+      help.miss(n, [...Array.from({ length: right }, (_, i) => t.countWord(i + 1, words)), line])
     }
   }
 
@@ -65,7 +63,7 @@ function AddTake({ op, locale, t, level, onDone }) {
     return (
       <button
         key={i}
-        className={`sum-treat ${gone && eaten ? 'gone' : ''} ${counted.includes(i) ? 'counted' : ''}`}
+        className={`sum-treat ${gone && eaten ? 'gone' : ''} ${counted.includes(i) || i <= help.litAt ? 'counted' : ''}`}
         onClick={() => count(i)}
         disabled={done || gone}
         aria-label={words[0]}
@@ -104,7 +102,7 @@ function AddTake({ op, locale, t, level, onDone }) {
         {round.choices.map((n) => (
           <button
             key={n}
-            className={`letter-card ${shakeNum === n ? 'shake' : ''} ${done && n === right ? 'done' : ''}`}
+            className={`letter-card ${help.shaking === n ? 'shake' : ''} ${help.show && n === right ? 'show' : ''} ${done && n === right ? 'done' : ''}`}
             onClick={() => answer(n)}
           >
             {n}

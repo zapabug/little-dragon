@@ -163,38 +163,52 @@ export function shuffle(arr) {
 }
 
 // GAM-00: no game repeats the request it just made. drawFresh takes the next
-// item from a shuffled bag per key holding the pool's items not drawn yet; a
-// new bag never starts with the item drawn last. A changed pool (a new level)
-// starts a new bag but still avoids the last item.
+// item from a shuffled bag per key holding the pool's items not drawn yet. A
+// new bag, also after a change of level, puts the last RECENT items at the
+// back, so nothing comes back soon. `allow` limits this draw to part of the
+// pool; the rest stays in the bag.
+const RECENT = 5
 const bags = new Map()
 
-// `allow` limits this draw to part of the pool; the rest stays in the bag.
-export function drawFresh(key, pool, idOf = (x) => x, allow = () => true) {
-  if (!pool.length) return undefined
+function bagFor(key, pool, idOf) {
   const sig = pool.map(idOf).join('|')
   const old = bags.get(key)
-  const bag = old && old.sig === sig ? old : { sig, left: [], last: old ? old.last : null }
-  if (!bag.left.length) {
-    bag.left = shuffle(pool)
-    if (bag.left.length > 1 && idOf(bag.left[0]) === bag.last) bag.left.push(bag.left.shift())
-  }
-  const fresh = (x) => allow(x) && idOf(x) !== bag.last
+  if (old && old.sig === sig) return old
+  const bag = { sig, left: [], recent: old ? old.recent : [] }
+  bags.set(key, bag)
+  return bag
+}
+
+function refill(bag, pool, idOf) {
+  const age = (x) => bag.recent.indexOf(idOf(x)) // -1: not recent, 0: drawn last
+  const fresh = shuffle(pool)
+  return [...fresh.filter((x) => age(x) < 0), ...fresh.filter((x) => age(x) >= 0).sort((a, b) => age(b) - age(a))]
+}
+
+function drawn(bag, id) {
+  bag.recent = [id, ...bag.recent.filter((x) => x !== id)].slice(0, RECENT)
+}
+
+export function drawFresh(key, pool, idOf = (x) => x, allow = () => true) {
+  if (!pool.length) return undefined
+  const bag = bagFor(key, pool, idOf)
+  if (!bag.left.length) bag.left = refill(bag, pool, idOf)
+  const fresh = (x) => allow(x) && idOf(x) !== bag.recent[0]
   let i = bag.left.findIndex(fresh)
   if (i < 0) {
     // nothing allowed is left: put a fresh round of the pool behind the rest
-    bag.left.push(...shuffle(pool))
+    bag.left.push(...refill(bag, pool, idOf))
     i = bag.left.findIndex(fresh)
     if (i < 0) i = bag.left.findIndex(allow) // a pool of one
   }
   const [item] = bag.left.splice(i, 1)
-  bag.last = idOf(item)
-  bags.set(key, bag)
+  drawn(bag, idOf(item))
   return item
 }
 
 export function lastDrawn(key) {
   const bag = bags.get(key)
-  return bag ? bag.last : null
+  return bag ? (bag.recent[0] ?? null) : null
 }
 
 // GAM-00 / CMP-05: the companion's pick goes through the same bag. One equal
@@ -203,13 +217,11 @@ export function lastDrawn(key) {
 export function takeFresh(key, pool, item, idOf = (x) => x) {
   if (item === undefined || item === null) return drawFresh(key, pool, idOf)
   const id = idOf(item)
-  const sig = pool.map(idOf).join('|')
-  const old = bags.get(key)
-  if (old && old.last === id) return drawFresh(key, pool, idOf)
-  const bag = old && old.sig === sig ? old : { sig, left: [], last: null }
+  const bag = bagFor(key, pool, idOf)
+  if (bag.recent[0] === id) return drawFresh(key, pool, idOf)
+  if (!bag.left.length) bag.left = refill(bag, pool, idOf)
   bag.left = bag.left.filter((x) => idOf(x) !== id)
-  bag.last = id
-  bags.set(key, bag)
+  drawn(bag, id)
   return item
 }
 

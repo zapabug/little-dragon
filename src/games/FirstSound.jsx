@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { speak, speakSequence, sfx, useSpokenAt, useSpokenText } from '../lib/audio.js'
+import { speak, speakSequence, useSpokenAt, useSpokenText } from '../lib/audio.js'
 import { PLACES, drawFresh, sample, shuffle } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
+import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
 const PICTURES = { 1: 2, 2: 3, 3: 4 }
@@ -33,9 +34,8 @@ function makeRound(locale, t, level) {
 // Which picture starts with this sound? Level 4: which letter does it start with?
 export default function FirstSound({ locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(locale, t, level))
-  const [wrong, setWrong] = useState(0)
+  const help = useHelp(locale)
   const [done, setDone] = useState(false)
-  const [shaking, setShaking] = useState(null)
   const later = useTimeout()
   const spoken = useSpokenText()
   const spokenAt = useSpokenAt()
@@ -55,17 +55,17 @@ export default function FirstSound({ locale, t, level, onDone }) {
   }, [ask])
 
   function tap(x) {
-    if (done) return
-    if (letters) speak(x, locale, { clip: `sound:${x}` })
-    else speak(t.pictureNames[x], locale)
+    if (done || help.locked) return
+    const sound = (l) => ({ text: l, clip: `sound:${l}` })
     if (x === right) {
+      if (letters) speak(x, locale, { clip: `sound:${x}` })
+      else speak(t.pictureNames[x], locale)
       setDone(true)
-      later(() => onDone(wrong === 0, { taps: wrong + 1 }), 800)
+      later(() => onDone(help.misses === 0, { taps: help.misses + 1 }), 800)
     } else {
-      sfx.tryAgain()
-      setWrong((w) => w + 1)
-      setShaking(x)
-      later(() => setShaking(null), 400)
+      // the hint: the letter the tapped one starts with, then the one to find
+      const name = t.pictureNames[round.pic]
+      help.miss(x, letters ? [sound(x), t.letterWords[x], t.hintListen, name] : [sound(t.pictureNames[x][0]), t.pictureNames[x], t.hintFind, sound(round.letter), t.letterWords[round.letter]])
     }
   }
 
@@ -89,7 +89,7 @@ export default function FirstSound({ locale, t, level, onDone }) {
         {round.options.map((x, i) => (
           <button
             key={x}
-            className={`${letters ? 'letter-card' : 'odd-card'} ${shaking === x ? 'shake' : ''} ${done && x === right ? (letters ? 'done' : 'win') : ''} ${lit(i) ? 'speaking' : ''}`}
+            className={`${letters ? 'letter-card' : 'odd-card'} ${help.shaking === x ? 'shake' : ''} ${help.show && x === right ? 'show' : ''} ${done && x === right ? (letters ? 'done' : 'win') : ''} ${lit(i) ? 'speaking' : ''}`}
             onClick={() => tap(x)}
             aria-label={letters ? undefined : t.pictureNames[x]}
           >

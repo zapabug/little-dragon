@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, SET_ROUNDS, getState } from '../lib/store.js'
+import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, roundLevel, SET_ROUNDS, getState } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
 import { hush, sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
@@ -77,6 +77,11 @@ export default function ActivityShell({ id, onExit }) {
   }
   const [setPlayed, setSetPlayed] = useState(setRef.current.played)
   const [finished, setFinished] = useState(null)
+  // BEH-20: this round's own level, fixed when the round starts
+  const thisRound = useRef(null)
+  if (!thisRound.current || thisRound.current.round !== round) {
+    thisRound.current = { round, level: roundLevel(level, setRef.current.played) }
+  }
   const startedAt = useRef(Date.now())
   const planRef = useRef(null)
   const opened = useRef(false) // BEH-18: this set opened the waiting games
@@ -125,7 +130,7 @@ export default function ActivityShell({ id, onExit }) {
       setReady(true)
     }
     if (companionWanted()) {
-      enrich({ game: id, locale, level: levelRef.current }).then((en) => {
+      enrich({ game: id, locale, level: roundLevel(levelRef.current, setRef.current.played + 1) }).then((en) => {
         if (alive) planRef.current = en
       })
     }
@@ -141,7 +146,7 @@ export default function ActivityShell({ id, onExit }) {
           skill,
           ok,
           ms: Date.now() - startedAt.current,
-          level: levelFor(skill),
+          level: thisRound.current.level,
           taps: meta.taps ?? null,
         })
       } else {
@@ -234,7 +239,7 @@ export default function ActivityShell({ id, onExit }) {
           </div>
         </div>
       ) : ready ? (
-        <Game key={round} locale={locale} t={t} level={level} override={override} played={setPlayed} onDone={handleDone} />
+        <Game key={round} locale={locale} t={t} level={thisRound.current.level} override={override} played={setPlayed} onDone={handleDone} />
       ) : (
         <div className="game" />
       )}

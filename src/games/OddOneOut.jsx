@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { speak, sfx } from '../lib/audio.js'
+import { speak } from '../lib/audio.js'
 import { ODD_CATS, ODD_CLOSE, drawFresh, freshLayout, lastDrawn, sample, shuffle } from '../lib/content.js'
+import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
 // GAM-06: which categories can be the main one, and how many of it are shown
@@ -40,9 +41,8 @@ function makeRound(level) {
 // Odd one out: friends that belong together and one visitor that doesn't.
 export default function OddOneOut({ locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(level))
-  const [wrong, setWrong] = useState(0)
+  const help = useHelp(locale)
   const [done, setDone] = useState(false)
-  const [shakeIdx, setShakeIdx] = useState(null)
 
   useEffect(() => {
     const id = setTimeout(() => speak(t.oddPrompt, locale), 350)
@@ -50,16 +50,14 @@ export default function OddOneOut({ locale, t, level, onDone }) {
   }, [round, locale, t])
 
   function tap(name, idx) {
-    if (done) return
-    speak(t.pictureNames[name], locale)
+    if (done || help.locked) return
     if (name === round.odd) {
+      speak(t.pictureNames[name], locale)
       setDone(true)
-      onDone(wrong === 0, { taps: wrong + 1 })
+      onDone(help.misses === 0, { taps: help.misses + 1 })
     } else {
-      sfx.tryAgain()
-      setWrong((w) => w + 1)
-      setShakeIdx(idx)
-      setTimeout(() => setShakeIdx(null), 400)
+      // the hint: hear what each one is
+      help.miss(idx, [...round.options.map((o) => t.pictureNames[o]), t.oddPrompt])
     }
   }
 
@@ -74,7 +72,7 @@ export default function OddOneOut({ locale, t, level, onDone }) {
         {round.options.map((name, i) => (
           <button
             key={`${name}-${i}`}
-            className={`odd-card ${shakeIdx === i ? 'shake' : ''} ${done && name === round.odd ? 'win' : ''}`}
+            className={`odd-card ${help.shaking === i ? 'shake' : ''} ${help.litAt === i ? 'speaking' : ''} ${help.show && name === round.odd ? 'show' : ''} ${done && name === round.odd ? 'win' : ''}`}
             onClick={() => tap(name, i)}
             disabled={done}
             aria-label={t.pictureNames[name]}

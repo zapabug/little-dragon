@@ -411,6 +411,8 @@ const PICS = Object.fromEntries(
   Object.entries(PIC_FILES).map(([path, url]) => [path.split('/').pop().replace('.webp', ''), url]),
 )
 
+export const picUrl = (name) => PICS[name]
+
 export function Icon({ name, size = 64, className, drawn = false }) {
   const art = ART[name]
   const pic = drawn ? null : PICS[name]

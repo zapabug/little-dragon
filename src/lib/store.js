@@ -220,6 +220,14 @@ export const SET_ROUNDS = 5
 const SET_UP = 4
 const SET_DOWN = 1
 
+// BEH-20: a set is a wave: an easy start, two rounds at the level, a breather,
+// then a harder one to finish
+const WAVE = [-1, 0, 0, -1, 1]
+
+export function roundLevel(level, played) {
+  return Math.max(1, Math.min(4, level + (WAVE[played] ?? 0)))
+}
+
 export function finishSet(skill, clean) {
   const lv = levelFor(skill)
   const next = clean >= SET_UP ? lv + 1 : clean <= SET_DOWN ? lv - 1 : lv

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { speak, sfx } from '../lib/audio.js'
+import { speak } from '../lib/audio.js'
 import { COUNTABLES, drawFresh, freshLayout, pick, range, sample } from '../lib/content.js'
-import { useTimeout } from '../lib/useTimeout.js'
+import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
 // GAM-04: what is asked, how many groups, their sizes and the smallest
@@ -30,10 +30,8 @@ function makeRound(level) {
 // Groups of treats: tap the one with more, or with fewer.
 export default function MoreLess({ locale, t, level, onDone }) {
   const [round] = useState(() => makeRound(level))
-  const [wrong, setWrong] = useState(0)
+  const help = useHelp(locale)
   const [done, setDone] = useState(false)
-  const [shaking, setShaking] = useState(null)
-  const later = useTimeout()
   const line = round.ask === 'more' ? t.morePrompt : t.lessPrompt
 
   useEffect(() => {
@@ -42,15 +40,14 @@ export default function MoreLess({ locale, t, level, onDone }) {
   }, [line, locale])
 
   function tap(i) {
-    if (done) return
+    if (done || help.locked) return
     if (i === round.right) {
       setDone(true)
-      onDone(wrong === 0, { taps: wrong + 1 })
+      onDone(help.misses === 0, { taps: help.misses + 1 })
     } else {
-      sfx.tryAgain()
-      setWrong((w) => w + 1)
-      setShaking(i)
-      later(() => setShaking(null), 400)
+      // the hint: how many each group has
+      const item = t.itemWords[round.item]
+      help.miss(i, [...round.counts.map((n) => t.countWord(n, item)), line])
     }
   }
 
@@ -65,13 +62,14 @@ export default function MoreLess({ locale, t, level, onDone }) {
         {round.counts.map((count, i) => (
           <button
             key={i}
-            className={`side-panel ${shaking === i ? 'shake' : ''} ${done && i === round.right ? 'win' : ''}`}
+            className={`side-panel ${help.shaking === i ? 'shake' : ''} ${help.litAt === i ? 'speaking' : ''} ${help.show && i === round.right ? 'show' : ''} ${done && i === round.right ? 'win' : ''}`}
             onClick={() => tap(i)}
             aria-label={t.a11y.group(t.itemWords[round.item])}
           >
             {[...Array(count)].map((_, k) => (
               <Icon key={k} name={round.item} size={round.px[i]} />
             ))}
+            {help.misses > 0 ? <span className="group-count">{count}</span> : null}
           </button>
         ))}
       </div>

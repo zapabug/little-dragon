@@ -43,21 +43,23 @@ The app is a pure static frontend — pick any static host:
 
 | Pillar | Game | Skill fed (local only) |
 |---|---|---|
-| Reading | Letter sounds (audio → tap the letter) | `read.letter` |
-| Reading | Word builder (picture + syllables pt / letters en) | `read.word` |
+| Reading | Letter sounds (hear the sound → tap the letter) | `read.letter` |
+| Reading | Word builder (picture + syllables pt / sounds en) | `read.word` |
+| Reading | First sound (which picture starts with it?) | `read.first` |
 | Math | Feed the dragon N treats (cardinality: stop at N) | `math.count` |
-| Math | More or less (two groups, tap the bigger) | `math.moreless` |
-| Thinking | Bead patterns (what comes next?) | `think.pattern` |
+| Math | More or less (where are there more, or fewer?) | `math.moreless` |
+| Math | Adding | `math.add` |
+| Math | Taking away | `math.sub` |
+| Thinking | Bead patterns (which bead is missing?) | `think.pattern` |
 | Thinking | Odd one out (categories) | `think.odd` |
-| Creative | Dress the dragon for the weather | *unscored, by design* |
+| Creative | Dress the dragon for the place you hear | *unscored, by design* |
 
 ### How the built-in games work
 
-- **Spoken prompts** — every prompt is spoken with the device's built-in
-  speech engine (`speechSynthesis`, pt-PT / en-CA voice when available) and
-  illustrated: words, treats and items with pictures generated locally
-  (`tools/pics`, bundled as small WebP files), the dragon and the interface
-  with inline SVG. No audio files; nothing is fetched at runtime.
+- **Spoken prompts** — every prompt is a voice clip generated locally and
+  shipped with the app (`tools/voice`: European Portuguese and English), and
+  illustrated with pictures generated locally (`tools/pics`). The device's own
+  speech engine is only the fallback. Nothing leaves the app's own files.
 - **Adaptive levels** — difficulty adapts per skill (levels 1–4, shown to the
   child only as four stones: a game is a set of 5 rounds; 4 clean rounds step up a level, 0–1 ease off).
 - **Wind-down** — after 15 minutes of play the dragon gets sleepy and play
@@ -121,7 +123,7 @@ src/
   styles.css          design system (responsive, phone-first)
   lib/
     store.js          state + localStorage persistence + adaptive levels
-    audio.js          WebAudio chimes + speechSynthesis voice prompts
+    audio.js          voice clips, place sounds, WebAudio chimes
     i18n.js           pt-PT / en-CA dictionaries (parent UI + spoken prompts)
     content.js        word/item/category pools per locale
     learnFirst.js     which games are shown and which are gray
@@ -131,7 +133,7 @@ src/
     dragonBrain.js    optional on-device LLM persona + challenge director
   components/         Dragon mascot, SVG icon set, confetti, hold-button
   screens/            Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone
-  games/              the 7 mini-games
+  games/              the mini-games
 ```
 
 ## Roadmap ideas

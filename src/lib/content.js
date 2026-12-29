@@ -137,12 +137,13 @@ export function drawFresh(key, pool, idOf = (x) => x, allow = () => true) {
     bag.left = shuffle(pool)
     if (bag.left.length > 1 && idOf(bag.left[0]) === bag.last) bag.left.push(bag.left.shift())
   }
-  let i = bag.left.findIndex(allow)
+  const fresh = (x) => allow(x) && idOf(x) !== bag.last
+  let i = bag.left.findIndex(fresh)
   if (i < 0) {
     // nothing allowed is left: put a fresh round of the pool behind the rest
     bag.left.push(...shuffle(pool))
-    i = bag.left.findIndex((x) => allow(x) && idOf(x) !== bag.last)
-    if (i < 0) i = bag.left.findIndex(allow)
+    i = bag.left.findIndex(fresh)
+    if (i < 0) i = bag.left.findIndex(allow) // a pool of one
   }
   const [item] = bag.left.splice(i, 1)
   bag.last = idOf(item)

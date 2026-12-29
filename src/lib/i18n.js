@@ -7,7 +7,7 @@ const ptCount = (n, gender) => (gender === 'f' && (n === 1 || n === 2) ? ['', 'u
 
 // time played, for the parent: "less than a minute", "12 min", "1 h 5 min"
 function playedFor(ms, underOne) {
-  const min = Math.round(ms / 60000)
+  const min = Math.floor(ms / 60000)
   if (min < 1) return underOne
   if (min < 60) return `${min} min`
   return min % 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min / 60} h`

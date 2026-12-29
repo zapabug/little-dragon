@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.3 — 2026-12-29
+
+**In development.**
 
 - Full screen button for the extra games, remembered for each game.
 - Learn first: the other games can also open after 5, 10, 15 or 20 minutes of learning games.

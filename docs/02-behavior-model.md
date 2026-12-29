@@ -32,7 +32,7 @@ BEH-06, -07 and -08 (mastery, bands, readiness) were dropped by Zapa, 2026-12-29
 
 | ID | Rule |
 | --- | --- |
-| BEH-09 | A session opens when the app starts with a profile. A session left open for more than 3 hours is dropped, checked when the app starts and when it comes back to the foreground; a new one opens. |
+| BEH-09 | A session opens when the app starts with a profile. A session closes at "Sleep", or when it was opened more than 3 hours ago, checked when the app starts and when it comes back to the foreground; a new one opens. A closed session is kept in the history if a round was played in it, and it ends at the last moment of play (BEH-17), not when the app was left. |
 | BEH-10 | While the parent has it switched on (PAR-12): at 15 minutes of open session the sleepy-dragon overlay covers every kid screen (home, picker, game) at that moment; an open game or picker closes under it. The Parent Zone is not covered. "Sleep" closes the session. Holding "A little longer" ("Mais um bocadinho") for 1.8 s gives 5 more minutes from the moment of the hold, in the same session (its start and rounds are kept), and play returns to the screen it left. "Sleep" then reloads the app, which opens a new session at once; a longer pause is parked for later (OPEN-03). |
 | BEH-11 | Kept history: the last 30 finished sessions and the last 500 attempts. |
 

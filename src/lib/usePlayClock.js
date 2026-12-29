@@ -14,9 +14,10 @@ export function usePlayClock(id) {
 
     const count = () => {
       const now = Date.now()
-      const ms = Math.min(now, touched + IDLE_MS) - counted
+      const until = Math.min(now, touched + IDLE_MS)
+      const ms = until - counted
       counted = now
-      if (!hidden && ms > 0) addPlayTime(id, ms)
+      if (!hidden && ms > 0) addPlayTime(id, ms, until)
     }
     const onTouch = () => {
       if (Date.now() - touched > IDLE_MS) count() // leave the idle stretch out

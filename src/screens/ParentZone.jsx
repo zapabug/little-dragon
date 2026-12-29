@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useApp, updateProfile, setPatch, resetAll, levelFor, weekPlayTime, toggleGame, setLearnFirst, setWindDown } from '../lib/store.js'
+import { useApp, updateProfile, setPatch, resetAll, levelFor, sessionSpan, weekPlayTime, toggleGame, setLearnFirst, setWindDown } from '../lib/store.js'
 import { dict, LOCALES } from '../lib/i18n.js'
 import { GAMES, gameName } from '../lib/games.js'
 import { isOn, learnFirstWorks } from '../lib/learnFirst.js'
@@ -57,9 +57,8 @@ export default function ParentZone({ onExit }) {
   const longest = played[0].ms
   const learn = app.learnFirst
 
-  const sessions = app.openSession
-    ? [...app.sessions, { ...app.openSession, end: Date.now() }].slice(-7).reverse()
-    : [...app.sessions].slice(-7).reverse()
+  const open = app.openSession && app.openSession.rounds ? [sessionSpan(app.openSession)] : []
+  const sessions = [...app.sessions, ...open].slice(-7).reverse()
 
   // with the companion on, say what the model is really doing (it may still be
   // loading after a reload, or have failed to load)

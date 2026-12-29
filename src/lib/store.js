@@ -14,7 +14,7 @@ const DEFAULTS = {
   levels: {},         // skill -> adaptive difficulty 1..4
   stars: 0,           // kid-facing reward count
   sessions: [],       // finished { start, end, rounds }
-  openSession: null,  // { start, rounds, capAt }
+  openSession: null,  // { start, rounds, capAt, lastAt } — lastAt: last moment of play
   shareAnonymous: false, // benchmark consent — OFF by default, relay ships later
   soundOn: true,
   companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default; provider is
@@ -71,10 +71,8 @@ export function updateProfile(patch) {
 }
 
 export function ensureSession() {
-  // discard sessions left open more than 3h ago (device was off / app unused)
-  if (state.openSession && Date.now() - state.openSession.start > 3 * 60 * 60 * 1000) {
-    setPatch({ openSession: null })
-  }
+  // BEH-09: a session opened more than 3h ago is over (device was off / app unused)
+  if (state.openSession && Date.now() - state.openSession.start > 3 * 60 * 60 * 1000) closeSession()
   if (!state.openSession) setPatch({ openSession: newSession(0) })
 }
 
@@ -93,9 +91,14 @@ export function bumpSessionRound() {
 
 export function closeSession() {
   if (!state.openSession) return
-  const { start, rounds } = state.openSession
-  const finished = { start, rounds, end: Date.now() }
-  setPatch({ sessions: [...state.sessions.slice(-29), finished], openSession: null })
+  const { rounds } = state.openSession
+  const sessions = rounds ? [...state.sessions.slice(-29), sessionSpan(state.openSession)] : state.sessions
+  setPatch({ sessions, openSession: null })
+}
+
+// a session as the history keeps it: it ends at the last moment of play
+export function sessionSpan({ start, rounds, lastAt }) {
+  return { start, rounds, end: lastAt ?? start }
 }
 
 // keeps the open session (its start and rounds stay in the history) and moves
@@ -154,13 +157,18 @@ function firstKeptDay() {
   return dayKey(d)
 }
 
-export function addPlayTime(id, ms) {
+// `at`: when the counted time ended
+export function addPlayTime(id, ms, at) {
   const { total, days } = state.playTime
   const first = firstKeptDay()
   const kept = Object.fromEntries(Object.entries(days).filter(([day]) => day >= first))
   const today = dayKey(Date.now())
   const add = (times = {}) => ({ ...times, [id]: (times[id] || 0) + ms })
-  setPatch({ playTime: { total: add(total), days: { ...kept, [today]: add(kept[today]) } } })
+  const s = state.openSession
+  setPatch({
+    playTime: { total: add(total), days: { ...kept, [today]: add(kept[today]) } },
+    openSession: s ? { ...s, lastAt: at } : s,
+  })
 }
 
 // { game -> ms } for the last 7 days

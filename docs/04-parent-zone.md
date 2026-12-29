@@ -18,7 +18,7 @@
 | --- | --- |
 | PAR-03 | Top line: "Parent Zone", with the nickname when there is one. The readiness card is gone (MIS-05). |
 | PAR-04 | Time per game: each game with the time played (BEH-17), most played first, for the last 7 days (today included) or for all time. The bar compares each game with the most played one. A game with levels also shows its level, 1 to 4, with a note that it says how hard the game is now and is not a grade. Under a minute reads "less than 1 min"; never played in that period reads "not played". No percentages or grades. |
-| PAR-05 | Recent sessions: the last 7, newest first (date, minutes, rounds). The open session is included. |
+| PAR-05 | Recent sessions: the last 7, newest first (date, minutes, rounds). The open session is included once a round was played in it. Minutes run from the start to the last moment of play. |
 | PAR-06 | Dragon companion toggle with a status line (docs/05). Off: what this device can run. On: the model's real state (loading, ready, or could not activate). |
 | PAR-07 | Settings: language, age band, nickname (optional, max 20 characters, local only), sound on/off, sleepy dragon on/off (PAR-12). |
 | PAR-08 | Anonymous sharing toggle (off by default). When on, it previews the tags that would be sent. Nothing is sent (docs/06). |

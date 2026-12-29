@@ -47,6 +47,7 @@ export default function MoreLess({ locale, t, level, onDone }) {
     <button
       className={`side-panel ${shakeSide === side ? 'shake' : ''} ${done && side === moreSide ? 'win' : ''}`}
       onClick={() => tap(side)}
+      aria-label={t.a11y.group(t.itemWords[round.item])}
     >
       {[...Array(count)].map((_, i) => (
         <Icon key={i} name={round.item} size={52} />

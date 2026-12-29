@@ -51,6 +51,7 @@ export default function OddOneOut({ locale, t, level, onDone }) {
 
   function tap(name, idx) {
     if (done) return
+    speak(t.pictureNames[name], locale)
     if (name === round.odd) {
       setDone(true)
       onDone(wrong === 0, { taps: wrong + 1 })
@@ -76,6 +77,7 @@ export default function OddOneOut({ locale, t, level, onDone }) {
             className={`odd-card ${shakeIdx === i ? 'shake' : ''} ${done && name === round.odd ? 'win' : ''}`}
             onClick={() => tap(name, i)}
             disabled={done}
+            aria-label={t.pictureNames[name]}
           >
             <Icon name={name} size={64} />
           </button>

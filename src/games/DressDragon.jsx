@@ -8,11 +8,12 @@ import { Icon } from '../components/Icons.jsx'
 const GEARS = ['glasses', 'umbrella', 'scarf']
 
 // Creative pillar — never scored, no attempts recorded. The dragon dresses
-// for the weather; a wrong pick only plays tryAgain, the right one gets a party.
+// for the weather; a wrong pick plays tryAgain and shakes, the right one gets a party.
 export default function DressDragon({ locale, t, onDone }) {
   const [round] = useState(() => ({ weather: drawFresh('weather', WEATHERS, (w) => w.k), options: shuffle(GEARS) }))
   const [worn, setWorn] = useState(null)
   const [done, setDone] = useState(false)
+  const [shakeGear, setShakeGear] = useState(null)
   const later = useTimeout()
 
   useEffect(() => {
@@ -29,6 +30,8 @@ export default function DressDragon({ locale, t, onDone }) {
       later(() => onDone(true, {}), 1000)
     } else {
       sfx.tryAgain()
+      setShakeGear(gear)
+      later(() => setShakeGear(null), 400)
     }
   }
 
@@ -36,13 +39,16 @@ export default function DressDragon({ locale, t, onDone }) {
     <div className="game">
       <div className="weather-big">
         <Icon name={round.weather.k === 'sun' ? 'sun' : round.weather.k === 'rain' ? 'cloudRain' : 'snow'} size={110} drawn />
+        <button className="round-btn" onClick={() => speak(t.weatherPhrase[round.weather.k], locale)} aria-label={t.a11y.listen}>
+          <Icon name="speaker" size={26} />
+        </button>
       </div>
       <div className="dragon-stage">
         <Dragon size={170} accessory={worn} />
       </div>
       <div className="gear-row">
         {round.options.map((g) => (
-          <button key={g} className="gear-btn" onClick={() => tap(g)} disabled={done} aria-label={t.a11y.gear[g]}>
+          <button key={g} className={`gear-btn ${shakeGear === g ? 'shake' : ''}`} onClick={() => tap(g)} disabled={done} aria-label={t.a11y.gear[g]}>
             <Icon name={g} size={70} drawn />
           </button>
         ))}

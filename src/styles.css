@@ -504,6 +504,22 @@ button {
   pointer-events: none;
 }
 
+/* many treats (level 4): smaller, so the round fits a small phone */
+.tray-grid.many {
+  gap: 6px;
+}
+.tray-grid.many .tray-item {
+  padding: 5px;
+}
+.tray-grid.many .pic {
+  width: 46px;
+  height: 46px;
+}
+.plate.many .pic {
+  width: 34px;
+  height: 34px;
+}
+
 /* more or less */
 .panels {
   display: flex;
@@ -599,6 +615,8 @@ button {
 /* dress the dragon */
 .weather-big {
   display: inline-flex;
+  align-items: center;
+  gap: 14px;
 }
 .dragon-stage {
   display: inline-flex;

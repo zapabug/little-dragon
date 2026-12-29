@@ -90,14 +90,14 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
           <Icon name={round.item} size={56} />
         </div>
       </div>
-      <div className="plate">
+      <div className={`plate ${round.tray > 8 ? 'many' : ''}`}>
         {plate.map((i) => (
           <button key={i} className="plate-item" onClick={() => takeBack(i)} disabled={done} aria-label={t.a11y.takeBack}>
             <Icon name={round.item} size={44} />
           </button>
         ))}
       </div>
-      <div className="tray-grid">
+      <div className={`tray-grid ${round.tray > 8 ? 'many' : ''}`}>
         {[...Array(round.tray)].map((_, i) => (
           <button
             key={i}

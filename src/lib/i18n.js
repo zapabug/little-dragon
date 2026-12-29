@@ -96,6 +96,7 @@ const pt = {
     listen: 'Ouvir',
     dragon: 'Dragão',
     takeBack: 'Tirar do prato',
+    group: (item) => `Grupo de ${item[1]}`,
     dressDragon: 'Vestir o dragão',
     gear: { glasses: 'Óculos de sol', umbrella: 'Guarda-chuva', scarf: 'Cachecol' },
     colors: { red: 'Vermelho', blue: 'Azul', yellow: 'Amarelo', green: 'Verde', purple: 'Roxo', orange: 'Laranja', pink: 'Cor-de-rosa' },
@@ -121,6 +122,14 @@ const pt = {
     carrot: ['cenoura', 'cenouras', 'f'],
     cookie: ['bolacha', 'bolachas', 'f'],
     egg: ['ovo', 'ovos', 'm'],
+  },
+  // names of the odd-one-out pictures (GAM-06)
+  pictureNames: {
+    cat: 'gato', dog: 'cão', frog: 'sapo', fish: 'peixe', duck: 'pato', cow: 'vaca',
+    mouse: 'rato', pig: 'porco', hen: 'galinha', fox: 'raposa', monkey: 'macaco', seal: 'foca',
+    wolf: 'lobo', camel: 'camelo', crab: 'caranguejo', sun: 'sol', moon: 'lua', star: 'estrela',
+    flower: 'flor', apple: 'maçã', banana: 'banana', tomato: 'tomate', grapes: 'uvas', carrot: 'cenoura',
+    car: 'carro', bus: 'autocarro', van: 'carrinha', jet: 'avião', ship: 'navio',
   },
   weatherPhrase: { sun: 'Faz sol', rain: 'Está a chover', snow: 'Está a nevar' },
   // teaching order: vowels and m first, then steady sounds; x (its sound
@@ -211,6 +220,7 @@ const en = {
     listen: 'Listen',
     dragon: 'Dragon',
     takeBack: 'Take off the plate',
+    group: (item) => `Group of ${item[1]}`,
     dressDragon: 'Dress the dragon',
     gear: { glasses: 'Sunglasses', umbrella: 'Umbrella', scarf: 'Scarf' },
     colors: { red: 'Red', blue: 'Blue', yellow: 'Yellow', green: 'Green', purple: 'Purple', orange: 'Orange', pink: 'Pink' },
@@ -236,6 +246,14 @@ const en = {
     carrot: ['carrot', 'carrots'],
     cookie: ['cookie', 'cookies'],
     egg: ['egg', 'eggs'],
+  },
+  // names of the odd-one-out pictures (GAM-06)
+  pictureNames: {
+    cat: 'cat', dog: 'dog', frog: 'frog', fish: 'fish', duck: 'duck', cow: 'cow',
+    mouse: 'mouse', pig: 'pig', hen: 'hen', fox: 'fox', monkey: 'monkey', seal: 'seal',
+    wolf: 'wolf', camel: 'camel', crab: 'crab', sun: 'sun', moon: 'moon', star: 'star',
+    flower: 'flower', apple: 'apple', banana: 'banana', tomato: 'tomato', grapes: 'grapes', carrot: 'carrot',
+    car: 'car', bus: 'bus', van: 'van', jet: 'jet', ship: 'ship',
   },
   weatherPhrase: { sun: 'It’s sunny', rain: 'It’s raining', snow: 'It’s snowing' },
   letters: 'abcdefghijklmnopqrstuvwxyz'.split(''),

@@ -1,29 +1,40 @@
 import { useEffect, useState } from 'react'
 import { speak, sfx } from '../lib/audio.js'
-import { ODD_CATS, drawFresh, freshLayout, sample, shuffle } from '../lib/content.js'
+import { ODD_CATS, ODD_CLOSE, drawFresh, freshLayout, sample, shuffle } from '../lib/content.js'
 import { Icon } from '../components/Icons.jsx'
 
-// a category with at least 3 items can be the main one (GAM-06)
-const MAIN_CATS = ['animals', 'sky', 'plants', 'ride']
-
-function makeRound() {
-  return freshLayout('odd', buildRound, (r) => r.main + ':' + r.odd)
+// GAM-06: which categories can be the main one, and how many of it are shown
+const LEVELS = {
+  2: { mains: ['animals', 'sky', 'plants', 'ride'], same: 3 },
+  3: { mains: ['animals', 'plants', 'ride'], same: 4 },
 }
 
-function buildRound() {
-  const main = drawFresh('odd-main', MAIN_CATS)
-  const items = sample(ODD_CATS[main], 3)
-  // GAM-00: the intruder comes from a bag too, never the one from the round before
-  const outsiders = Object.keys(ODD_CATS)
-    .filter((c) => c !== main)
-    .flatMap((c) => ODD_CATS[c])
-  const odd = drawFresh('odd-intruder', outsiders)
-  return { main, odd, options: shuffle([...items, odd]) }
+// GAM-00: the main picture or category and the intruder come from bags, never
+// the ones from the round before
+function buildRound(level) {
+  if (level === 4) {
+    const { k, group, odd: outsiders } = drawFresh('odd-close', ODD_CLOSE, (x) => x.k)
+    return { items: sample(group, 3), odd: drawFresh(`odd-close:${k}`, outsiders) }
+  }
+  const outside = (cat) => Object.keys(ODD_CATS).filter((c) => c !== cat).flatMap((c) => ODD_CATS[c])
+  if (level === 1) {
+    const cat = drawFresh('odd-main', Object.keys(ODD_CATS))
+    const same = drawFresh(`odd-same:${cat}`, ODD_CATS[cat])
+    return { items: [same, same, same], odd: drawFresh('odd-intruder', outside(cat)) }
+  }
+  const { mains, same } = LEVELS[level] || LEVELS[2]
+  const main = drawFresh('odd-main', mains)
+  return { items: sample(ODD_CATS[main], same), odd: drawFresh('odd-intruder', outside(main)) }
 }
 
-// Odd one out: three friends and one visitor that doesn't belong.
-export default function OddOneOut({ locale, t, onDone }) {
-  const [round] = useState(() => makeRound())
+function makeRound(level) {
+  const { items, odd } = freshLayout('odd', () => buildRound(level))
+  return { odd, options: shuffle([...items, odd]) }
+}
+
+// Odd one out: friends that belong together and one visitor that doesn't.
+export default function OddOneOut({ locale, t, level, onDone }) {
+  const [round] = useState(() => makeRound(level))
   const [wrong, setWrong] = useState(0)
   const [done, setDone] = useState(false)
   const [shakeIdx, setShakeIdx] = useState(null)
@@ -53,7 +64,7 @@ export default function OddOneOut({ locale, t, onDone }) {
           <Icon name="speaker" size={26} />
         </button>
       </div>
-      <div className="odd-grid">
+      <div className={`odd-grid ${round.options.length > 4 ? 'five' : ''}`}>
         {round.options.map((name, i) => (
           <button
             key={`${name}-${i}`}

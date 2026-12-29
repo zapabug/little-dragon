@@ -82,6 +82,17 @@ export const ODD_CATS = {
   ride: ['car', 'bus', 'van', 'jet', 'ship'],
 }
 
+// "odd one out" level 4: three from `group`, one from `odd`; pictures that
+// fit both sides or neither (frog, duck, hen) are left out
+const LAND = ['cat', 'dog', 'cow', 'mouse', 'pig', 'fox', 'monkey', 'wolf', 'camel']
+const SEA = ['fish', 'crab', 'seal']
+export const ODD_CLOSE = [
+  { k: 'land', group: LAND, odd: SEA },
+  { k: 'sea', group: SEA, odd: LAND },
+  { k: 'road', group: ['car', 'bus', 'van'], odd: ['jet', 'ship'] },
+  { k: 'fruit', group: ['apple', 'banana', 'grapes'], odd: ['carrot'] },
+]
+
 export const WEATHERS = [
   { k: 'sun', gear: 'glasses' },
   { k: 'rain', gear: 'umbrella' },

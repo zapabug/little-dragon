@@ -2,9 +2,9 @@
 
 ## Stack
 
-- Vite 5 + React 18 (JS/JSX, no TypeScript). `react` and `react-dom` are the only runtime dependencies.
+- Vite 5 + React 18 (JS/JSX, no TypeScript). Runtime dependencies: `react`, `react-dom`, and for napplets (docs/08, loaded only when needed) `@kehto/shell` with its `@napplet/*` peers and `nostr-tools`.
 - The output is a static bundle (`dist/`). `vite.config.js` sets `base: './'` so it works from any subpath.
-- No backend. State lives in `localStorage`.
+- No backend. State lives in `localStorage`; the HTML of added games in IndexedDB (`little-dragon-games`).
 
 ## Module layout
 
@@ -23,9 +23,12 @@
 | `src/assets/voice.json` | Which line has which clip, and its length; written by `tools/voice` |
 | `public/voice/`, `public/sounds/` | The clips (MP3), loaded when first needed |
 | `src/lib/dragonBrain.js` | Optional on-device LLM companion (docs/05) |
+| `src/lib/nappletHost.js` | Runs a napplet in its sandbox (NAP-01), the only file that uses `@kehto/shell` |
+| `src/lib/catalog.js` | Listings, downloads and updates of napplets (NAP-10 to NAP-16) |
+| `src/lib/gameFiles.js` | The HTML of napplets: built in (`public/napplets/`) or added (IndexedDB) |
 | `src/lib/benchmark.js` | Draft anonymous benchmark schema (docs/06) |
 | `src/lib/useTimeout.js` | `useTimeout()`: handler timers cleared on unmount (game completion, next round) |
-| `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
+| `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, NappletShell, ParentZone, FindGames |
 | `src/games/` | The mini-games (docs/03); adding and taking away share `AddTake.jsx` |
 | `src/components/` | Dragon mascot, `Icons.jsx` (SVG art, and the generated pictures from `src/assets/pics/` by icon name), Confetti, HoldButton, LevelPath (level stones and set dots, BEH-16) |
 | `src/styles.css` | The single global stylesheet; design tokens in `:root` |
@@ -45,7 +48,8 @@ State shape: `profile { locale, ageBand, nickname, createdAt }`, `attempts[] { t
 `levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds, capAt, lastAt }`,
 `shareAnonymous`, `soundOn`, `companion { enabled, provider }`, `playTime { total { game → ms }, days { YYYY-MM-DD → { game → ms } } }`,
 `gamesOff[]`, `learnFirst { on, games[], unlock: "set" | "round", openFor: "day" | minutes }`, `earnedAt` (when a learning
-game last opened the waiting games), `windDownOn`.
+game last opened the waiting games), `windDownOn`, `added { game id → { title, description, author, d, hash, createdAt, picture } }`
+(games a parent added; the id is `author:d`). A napplet's saves are `napplet-state:*` keys beside the app's own.
 
 On load, saved state is shallow-merged over the defaults. A new top-level key picks up its default; a new
 field inside `profile`, `companion`, `learnFirst` or `playTime` does not.

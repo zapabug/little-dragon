@@ -38,6 +38,6 @@ states, wordless screens, nothing over the network), which were the previous aut
 | MIS-06 | Daily time limits are BabyFort's job. It controls the whole device: when time is up the app is not closed, it becomes unavailable and the child can't navigate back to it. The built-in 15-minute wind-down (BEH-10) becomes a parent setting (PAR-12). |
 | MIS-07 | The parent view opens by press-and-hold, not by a tap. |
 | MIS-08 | Nothing a child taps leaves the app or installs anything. |
-| MIS-09 | Only a parent publishes, from the parent view. A child can propose (for example a rating); the proposal stays on the device until a parent publishes it. |
+| MIS-09 | Only a parent publishes, from the parent view. A child can propose (for example a rating); the proposal stays on the device until a parent publishes it. The app never remembers a login: every publish needs a fresh approval in Amber, so a child in the parent view can't publish either (NAP-20; Zapa, 2026-12-29). |
 | MIS-10 | Learn first, if the parent wants it: a parent toggle keeps chosen games grayed out until the child has played a learning game (PAR-10). |
 | MIS-11 | The parent decides. Where families may want different things, the app gives the parent a setting instead of deciding for them (Zapa, 2026-12-29). |

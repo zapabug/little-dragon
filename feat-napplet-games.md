@@ -1,6 +1,7 @@
 # Feat: Napplet games, found and added from the Parent Zone (PROPOSED)
 
-**Status: PROPOSED, not specced, not built.** This is the result of a `/vibe-therapist` session with Zapa on
+**Status: the games and the catalog are specced in `docs/08-more-games.md` (2026-12-29), which wins over this file.
+Ratings, login and playing together are still PROPOSED here.** This is the result of a `/vibe-therapist` session with Zapa on
 2026-12-16, updated with his decisions of 2026-12-29. `/vibe-feat` turns it into a spec before anything is built.
 
 ## The idea
@@ -75,7 +76,7 @@ relay had none), so the parent's look before download is the only gate.
 - Kids propose a rating with three faces. It stays on the device.
 - A parent logged in with Nostr can publish, only on their tap: the game, its version, the age group and the
   face. Nothing about the kid. Check whether NIP-32 labels fit before inventing a format.
-- Login is optional, for parents only, in the Parent Zone. It also brings the list of picked games back.
+- Login is optional, for parents only, in the Parent Zone, and never remembered: Amber approves each publish (NAP-20).
 - No protection against fake ratings.
 
 ## Playing together (2026-12-29, a later feat)

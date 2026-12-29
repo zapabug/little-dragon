@@ -2,9 +2,7 @@
 // audio prompts are spoken with the device's speech engine (src/lib/audio.js).
 
 // Word builder pools (GAM-02). `seq`: the pieces, syllables in pt-PT and
-// sounds in en-CA (a letter, or letters that make one sound). `say`: how the
-// pieces sound in this word, where the spelling misleads (the s in casa; ~r
-// for the soft r inside a word); the keys of the voice's piece clips.
+// sounds in en-CA (a letter, or letters that make one sound).
 // `icon` is the picture's name (src/assets/pics, tools/pics).
 export const PT_WORDS = [
   { w: 'bola', seq: ['bo', 'la'], icon: 'ball', level: 1 },
@@ -13,10 +11,10 @@ export const PT_WORDS = [
   { w: 'uva', seq: ['u', 'va'], icon: 'grapes', level: 1 },
   { w: 'vaca', seq: ['va', 'ca'], icon: 'cow', level: 1 },
   { w: 'cama', seq: ['ca', 'ma'], icon: 'bed', level: 1 },
-  { w: 'casa', seq: ['ca', 'sa'], icon: 'house', level: 1, say: ['ca', 'za'] },
+  { w: 'casa', seq: ['ca', 'sa'], icon: 'house', level: 1 },
   { w: 'sapo', seq: ['sa', 'po'], icon: 'frog', level: 1 },
   { w: 'pipa', seq: ['pi', 'pa'], icon: 'barrel', level: 1 },
-  { w: 'mesa', seq: ['me', 'sa'], icon: 'table', level: 1, say: ['me', 'za'] },
+  { w: 'mesa', seq: ['me', 'sa'], icon: 'table', level: 1 },
   { w: 'dado', seq: ['da', 'do'], icon: 'die', level: 1 },
   { w: 'sopa', seq: ['so', 'pa'], icon: 'soup', level: 1 },
   { w: 'pato', seq: ['pa', 'to'], icon: 'duck', level: 1 },
@@ -33,14 +31,14 @@ export const PT_WORDS = [
   { w: 'janela', seq: ['ja', 'ne', 'la'], icon: 'window', level: 2 },
   { w: 'camelo', seq: ['ca', 'me', 'lo'], icon: 'camel', level: 2 },
   { w: 'borboleta', seq: ['bor', 'bo', 'le', 'ta'], icon: 'butterfly', level: 3 },
-  { w: 'tartaruga', seq: ['tar', 'ta', 'ru', 'ga'], icon: 'turtle', level: 3, say: ['tar', 'ta', '~ru', 'ga'] },
+  { w: 'tartaruga', seq: ['tar', 'ta', 'ru', 'ga'], icon: 'turtle', level: 3 },
   { w: 'bicicleta', seq: ['bi', 'ci', 'cle', 'ta'], icon: 'bicycle', level: 3 },
   { w: 'elefante', seq: ['e', 'le', 'fan', 'te'], icon: 'elephant', level: 3 },
   { w: 'telefone', seq: ['te', 'le', 'fo', 'ne'], icon: 'phone', level: 3 },
   { w: 'chocolate', seq: ['cho', 'co', 'la', 'te'], icon: 'chocolate', level: 3 },
-  { w: 'dinossauro', seq: ['di', 'nos', 'sau', 'ro'], icon: 'dinosaur', level: 3, say: ['di', 'nos', 'sau', '~ro'] },
+  { w: 'dinossauro', seq: ['di', 'nos', 'sau', 'ro'], icon: 'dinosaur', level: 3 },
   { w: 'limonada', seq: ['li', 'mo', 'na', 'da'], icon: 'lemonade', level: 3 },
-  { w: 'caranguejo', seq: ['ca', 'ran', 'gue', 'jo'], icon: 'crab', level: 3, say: ['ca', '~ran', 'gue', 'jo'] },
+  { w: 'caranguejo', seq: ['ca', 'ran', 'gue', 'jo'], icon: 'crab', level: 3 },
 ]
 
 export const EN_WORDS = [
@@ -82,13 +80,19 @@ export function wordsFor(locale, level) {
 
 const EXTRA_PIECES = 2
 
-// the pieces to offer: { s: what is written, say: its clip }
+// the clip of a word's piece: in pt-PT a syllable sounds different from word
+// to word (the ca of vaca and of casa), in en-CA each sound has one clip
+export const pieceClip = (locale, word, i) => `piece:${locale === 'pt-PT' ? `${word.w}/${i}` : word.seq[i]}`
+
+// the pieces to offer: { s: what is written, clip }
 export function piecesFor(locale, level, word) {
-  const own = word.seq.map((p, i) => ({ s: p, say: (word.say || word.seq)[i] }))
-  if (level !== 4) return shuffle(own)
-  const all = (locale === 'pt-PT' ? PT_WORDS : EN_WORDS).flatMap((x) => x.seq)
-  const others = [...new Set(all)].filter((p) => !word.seq.includes(p))
-  return shuffle([...own, ...sample(others, EXTRA_PIECES).map((p) => ({ s: p, say: p }))])
+  const pieces = (w) => w.seq.map((s, i) => ({ s, clip: pieceClip(locale, w, i) }))
+  if (level !== 4) return shuffle(pieces(word))
+  const others = new Map() // one of each spelling, none of the word's own
+  for (const p of shuffle((locale === 'pt-PT' ? PT_WORDS : EN_WORDS).flatMap(pieces))) {
+    if (!word.seq.includes(p.s)) others.set(p.s, p)
+  }
+  return shuffle([...pieces(word), ...sample([...others.values()], EXTRA_PIECES)])
 }
 
 // treats for feed-the-dragon and more-or-less; each needs itemWords in both dicts

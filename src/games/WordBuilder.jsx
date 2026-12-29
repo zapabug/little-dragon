@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { speak, speakSequence, sfx, useSpokenAt, useSpokenText } from '../lib/audio.js'
-import { wordsFor, takeFresh, piecesFor } from '../lib/content.js'
+import { pieceClip, piecesFor, takeFresh, wordsFor } from '../lib/content.js'
 import { useTimeout } from '../lib/useTimeout.js'
 import { Icon } from '../components/Icons.jsx'
 
@@ -17,7 +17,7 @@ function makeRound(locale, level, override) {
   const words = wordsFor(locale, level)
   const tweak = words.find((x) => x.w === override?.word)
   const word = takeFresh(`words:${locale}`, words, tweak, (x) => x.w)
-  return { word, seq: word.seq, says: word.say || word.seq, chips: piecesFor(locale, level, word) }
+  return { word, seq: word.seq, chips: piecesFor(locale, level, word) }
 }
 
 // Build the word: picture + spoken word, then tap the syllables (pt-PT) or
@@ -48,9 +48,9 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
   }, [round, locale])
 
   function sayChip(idx) {
-    const { s, say } = round.chips[idx]
+    const { s, clip } = round.chips[idx]
     setSpokenChip(idx)
-    speak(s, locale, { clip: `piece:${say}` })
+    speak(s, locale, { clip })
   }
 
   // GAM-02: a child who cannot read yet hears every piece, on a tap (right or
@@ -81,7 +81,7 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
             sent = true
             onDone(wrongTaps === 0, { taps: wrongTaps + round.seq.length })
           }
-          const parts = [...round.seq.map((s, i) => ({ text: s, clip: `piece:${round.says[i]}` })), round.word.w]
+          const parts = [...round.seq.map((s, i) => ({ text: s, clip: pieceClip(locale, round.word, i) })), round.word.w]
           speakSequence(parts, locale, { id: soundId, gapMs: SOUND_GAP_MS, onEnd: finish })
           later(finish, parts.length * SOUND_PART_MAX_MS)
         }, 650)

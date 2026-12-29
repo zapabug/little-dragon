@@ -18,27 +18,29 @@ RATE = 24000
 SPEED = 0.88
 VERSION = 1  # raise it to make every clip again
 
-# letter sounds: held where the sound can be held, a short vowel where it can't
-PT_SOUND = dict(a='ˈa', e='ˈɛ', i='ˈi', o='ˈɔ', u='ˈu', m='mːː', n='nːː', l='lːː', f='fːː', s='sːː', z='zːː',
-                v='vːː', j='ʒːː', r='ʁːː', p='pɨ', b='bɨ', t='tɨ', d='dɨ', c='kɨ', g='ɡɨ')
+# pt-PT letters are said by name (Zapa, 2026-12-29): alone, a consonant is a mumble
+PT_SOUND = dict(a='ˈa', e='ˈɛ', i='ˈi', o='ˈɔ', u='ˈu', b='ˈbe', c='ˈse', d='ˈde', f='ˈɛfɨ', g='ˈʒe', j='ˈʒɔtɐ',
+                l='ˈɛl', m='ˈɛmɨ', n='ˈɛnɨ', p='ˈpe', r='ˈɛʁɨ', s='ˈɛsɨ', t='ˈte', v='ˈve', z='ˈze')
+# en-CA letter sounds: held where the sound can be held, a short vowel where it can't
 EN_SOUND = dict(a='ˈæ', e='ˈɛ', i='ˈɪ', o='ˈɑ', u='ˈʌ', m='mːː', n='nːː', l='lːː', f='fːː', s='sːː', z='zːː',
                 v='vːː', r='ɹːː', p='pə', b='bə', t='tə', d='də', c='kə', k='kə', g='ɡə', h='hə', j='ʤə', q='kwə',
                 w='wə', x='ks', y='jə', sh='ʃːː', ck='kə', ee='ˈi', ai='ˈA', ow='ˈW', ar='ˈɑɹ')
-# pieces of pt-PT words are said open and stressed, as in teaching (bá, bó);
-# a ~ marks the soft r inside a word
-ACUTE = str.maketrans('aeiou', 'áéíóú')
-PT_PIECE = {'~ro': 'ˈɾɔ', '~ru': 'ˈɾu', '~ran': 'ˈɾɐ̃', 'fan': 'ˈfɐ̃', 'gue': 'ˈɡɛ', 'sau': 'ˈsaw'}
+# The word builder's words, syllable by syllable, each as it sounds in that word, so
+# the pieces build the word (Zapa, 2026-12-29: borboleta is bur-bu-lê-ta, not bór-bó)
+PT_WORDS = {w: p.split() for w, p in {
+    'bola': 'ˈbɔ lɐ', 'lua': 'ˈlu ɐ', 'gato': 'ˈɡa tu', 'uva': 'ˈu vɐ', 'vaca': 'ˈva kɐ', 'cama': 'ˈkɐ mɐ',
+    'casa': 'ˈka zɐ', 'sapo': 'ˈsa pu', 'pipa': 'ˈpi pɐ', 'mesa': 'ˈme zɐ', 'dado': 'ˈda du', 'sopa': 'ˈso pɐ',
+    'pato': 'ˈpa tu', 'foca': 'ˈfɔ kɐ', 'bolo': 'ˈbo lu', 'rato': 'ˈʁa tu', 'lobo': 'ˈlo bu',
+    'banana': 'bɐ ˈnɐ nɐ', 'tomate': 'tu ˈma tɨ', 'macaco': 'mɐ ˈka ku', 'sapato': 'sɐ ˈpa tu', 'boneca': 'bu ˈnɛ kɐ',
+    'pipoca': 'pi ˈpɔ kɐ', 'janela': 'ʒɐ ˈnɛ lɐ', 'camelo': 'kɐ ˈme lu',
+    'borboleta': 'buɾ bu ˈle tɐ', 'tartaruga': 'tɐɾ tɐ ˈɾu ɡɐ', 'bicicleta': 'bi si ˈklɛ tɐ', 'elefante': 'i lɨ ˈfɐ̃ tɨ',
+    'telefone': 'tɨ lɨ ˈfɔ nɨ', 'chocolate': 'ʃu ku ˈla tɨ', 'dinossauro': 'di nu ˈsaw ɾu', 'limonada': 'li mu ˈna dɐ',
+    'caranguejo': 'kɐ ɾɐ̃ ˈɡɐ ʒu'}.items()}
 
 # words the pronunciation rules get wrong (open and closed vowels)
-PT_FIX = {'ˈdɔzɨ': 'ˈdozɨ', 'ˈeɾvɐ': 'ˈɛɾvɐ', 'kɐˈmɛlu': 'kɐˈmelu', 'ˈzɛbɾɐ': 'ˈzebɾɐ', 'kuˈɾɔɐ': 'kuˈɾoɐ'}
-
-
-def accent(piece):
-    for i, ch in enumerate(piece):
-        if ch in 'aeiou':
-            return piece[:i] + ch.translate(ACUTE) + piece[i + 1:]
-    return piece
-
+PT_FIX = {'ˈdɔzɨ': 'ˈdozɨ', 'ˈeɾvɐ': 'ˈɛɾvɐ', 'kɐˈmɛlu': 'kɐˈmelu', 'ˈzɛbɾɐ': 'ˈzebɾɐ', 'kuˈɾɔɐ': 'kuˈɾoɐ',
+          'buɾbuˈlɛtɐ': 'buɾbuˈletɐ', 'iʃˈtɾɛlɐ': 'iʃˈtɾelɐ', 'ˈlɛtɾɐ': 'ˈletɾɐ', 'ˈnɔvu ': 'ˈnovu ', 'ˈflɔɾɨ': 'ˈfloɾɨ',
+          'ˈsɔnu': 'ˈsonu', 'ʁɐˈpɔzɐ': 'ʁɐˈpozɐ', 'ˈɡɔʁu': 'ˈɡoʁu'}
 
 # A word, syllable or sound on its own comes out poorly, so it is said at the
 # end of a short phrase and cut out at the pause before it. (Speech recognition
@@ -63,8 +65,8 @@ def portuguese():
         if 'sound' in line:
             return PT_SOUND[line['sound']] + '.'
         if 'piece' in line:
-            p = line['piece']
-            return (PT_PIECE.get(p) or g2p.phonemize(accent(p))) + '.'
+            word, i = line['piece'].split('/')
+            return PT_WORDS[word][int(i)] + '.'
         text = line['text']
         ps = g2p.phonemize(text if text[-1] in '.!?' else text + '.')
         for wrong, right in PT_FIX.items():

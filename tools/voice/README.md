@@ -16,4 +16,4 @@ node tools/voice/lines.mjs | ~/ComfyUI/.venv/bin/python tools/voice/gen.py pt-PT
 It uses ComfyUI's Python environment, with `tts_eu_pt`, `kokoro`, `misaki[en]` and `soundfile` added.
 
 After changing or adding a line, run `gen.sh` again: only new clips are made and unused ones are removed. A word with
-the wrong vowel goes into `PT_FIX`, a syllable into `PT_PIECE`, a letter sound into `PT_SOUND` / `EN_SOUND`.
+the wrong vowel goes into `PT_FIX`, a new word-builder word goes into `PT_WORDS` with its syllables, a letter into `PT_SOUND` / `EN_SOUND`.

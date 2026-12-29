@@ -2,7 +2,7 @@
 // as JSON: [{ locale, key, text } | { locale, key, piece } | { locale, key, sound }].
 // key is what speak() looks up (BEH-12).
 import { DICTS } from '../../src/lib/i18n.js'
-import { COUNTABLES, EN_WORDS, PT_WORDS } from '../../src/lib/content.js'
+import { COUNTABLES, EN_WORDS, PT_WORDS, pieceClip } from '../../src/lib/content.js'
 
 const out = []
 for (const [locale, t] of Object.entries(DICTS)) {
@@ -35,6 +35,9 @@ for (const [locale, t] of Object.entries(DICTS)) {
   Object.values(t.letterWords).forEach(line)
   words.forEach((w) => line(w.w))
   t.letters.forEach((l) => add(`sound:${l}`, { sound: l }))
-  words.flatMap((w) => [...w.seq, ...(w.say || [])]).forEach((p) => add(`piece:${p}`, { piece: p }))
+  words.forEach((w) => w.seq.forEach((_, i) => {
+    const key = pieceClip(locale, w, i)
+    add(key, { piece: key.slice('piece:'.length) })
+  }))
 }
 console.log(JSON.stringify(out))

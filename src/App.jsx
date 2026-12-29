@@ -17,6 +17,7 @@ export default function App() {
   const app = useApp()
   const [screen, setScreen] = useState({ name: 'home' })
   const [, setTick] = useState(0)
+  const [midSet, setMidSet] = useState(false) // a set is being played: the nap waits for its end
   const locale = app.profile ? app.profile.locale : 'pt-PT'
   const t = dict(locale)
 
@@ -56,9 +57,9 @@ export default function App() {
 
   if (screen.name === 'parent') return <ParentZone onExit={() => setScreen({ name: 'home' })} />
 
-  // BEH-10: at the cap play pauses on every kid screen. The game or picker
-  // unmounts under the overlay; after a parent's extension it opens again.
-  if (windDownDue()) return <WindDown t={t} locale={locale} onParent={() => setScreen({ name: 'parent' })} />
+  // BEH-10: at the cap play pauses on every kid screen, but never inside a set.
+  // After a parent's extension the same screen opens again, the same game too.
+  if (windDownDue() && !midSet) return <WindDown t={t} locale={locale} onParent={() => setScreen({ name: 'parent' })} />
 
   if (screen.name === 'picker')
     return (
@@ -70,7 +71,7 @@ export default function App() {
     )
 
   if (screen.name === 'activity')
-    return <ActivityShell id={screen.id} onExit={() => setScreen({ name: 'home' })} />
+    return <ActivityShell id={screen.id} onExit={() => setScreen({ name: 'home' })} onMidSet={setMidSet} />
 
   return (
     <KidHome

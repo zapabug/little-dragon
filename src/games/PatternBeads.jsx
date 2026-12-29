@@ -5,8 +5,8 @@ import { useTimeout } from '../lib/useTimeout.js'
 import { useHelp } from '../lib/useHelp.js'
 import { Icon } from '../components/Icons.jsx'
 
-// A bead is [colour, shape]. Every row is one part that repeats, so the rule
-// can be seen (GAM-05); the levels change what the part is made of.
+// A bead is [colour, shape]. A row is one part that repeats, or a mirror with
+// its line drawn, so the rule can always be seen (GAM-05).
 const MAX_BEADS = 9
 const same = (a, b) => a[0] === b[0] && a[1] === b[1]
 const colours = (n) => sample(PATTERN_COLORS, n).map((c) => c.k)
@@ -29,14 +29,32 @@ const PARTS = {
   },
 }
 
-function makeRound(level) {
+// A mirror: `line` is where it stands, counted in beads from the left. Level 3:
+// between two beads (A B C | C B A). Level 4: through the middle bead, half of
+// which is its own reflection (A B C D C B A).
+function mirrorRow(level) {
+  const half = colours(level === 4 ? 4 : 3).map((c) => [c, 'circle'])
+  const back = [...half].reverse()
+  const row = [...half, ...(level === 4 ? back.slice(1) : back)]
+  // the missing bead always has a partner on the other side
+  const side = randInt(0, 2)
+  const gap = Math.random() < 0.5 ? side : row.length - 1 - side
+  return { row, gap, line: row.length / 2 }
+}
+
+function repeatRow(level) {
   const part = PARTS[level]()
   const size = part.length
   const from = randInt(0, size - 1)
   const inside = level >= 3 && Math.random() < 0.5 // the gap inside the row
   const length = inside ? size * 3 : Math.min(MAX_BEADS, size * 2 + randInt(1, 2) + (size === 2 ? 1 : 0))
   const row = Array.from({ length }, (_, i) => part[(from + i) % size])
-  const gap = inside ? randInt(size, length - 2) : length - 1
+  return { row, gap: inside ? randInt(size, length - 2) : length - 1, size }
+}
+
+function makeRound(level) {
+  const mirror = level >= 3 && Math.random() < 0.35
+  const { row, gap, size, line } = mirror ? mirrorRow(level) : repeatRow(level)
   const answer = row[gap]
   // wrong choices: the row's other beads, its colours in its other shapes,
   // then other colours
@@ -49,7 +67,7 @@ function makeRound(level) {
   for (const b of [...shuffle(inRow), ...shuffle(crossed), ...newShapes, ...newColours]) {
     if (wrong.length < (level === 4 ? 3 : 2) && !same(b, answer) && !wrong.some((x) => same(x, b))) wrong.push(b)
   }
-  return { row, gap, size, answer, options: shuffle([answer, ...wrong]) }
+  return { row, gap, size, line, answer, options: shuffle([answer, ...wrong]) }
 }
 
 const colourOf = (k) => PATTERN_COLORS.find((c) => c.k === k).c
@@ -60,7 +78,8 @@ export default function PatternBeads({ locale, t, level, onDone }) {
   const help = useHelp(locale)
   const [placed, setPlaced] = useState(false)
   const later = useTimeout()
-  const line = round.gap === round.row.length - 1 ? t.patternPrompt : t.patternGapPrompt
+  const mirror = round.line !== undefined
+  const line = mirror ? t.mirrorPrompt : round.gap === round.row.length - 1 ? t.patternPrompt : t.patternGapPrompt
 
   useEffect(() => {
     const id = setTimeout(() => speak(line, locale), 350)
@@ -71,6 +90,11 @@ export default function PatternBeads({ locale, t, level, onDone }) {
   const oneColour = round.row.every((b) => b[0] === round.row[0][0])
   const beadWord = (b) => (oneColour ? t.a11y.shapes[b[1]] : t.a11y.colors[b[0]].toLowerCase())
 
+  // a mirror's pairs of places, the nearest to the line first
+  const last = round.row.length - 1
+  const pairs = mirror ? Array.from({ length: Math.ceil(round.line) }, (_, k) => [k, last - k]).reverse() : []
+  const isLit = (i) => help.litAt >= 0 && (mirror ? !!pairs[help.litAt]?.includes(i) : help.litAt === i)
+
   function tap(bead, idx) {
     if (placed || help.locked) return
     if (same(bead, round.answer)) {
@@ -78,7 +102,9 @@ export default function PatternBeads({ locale, t, level, onDone }) {
       later(() => onDone(help.misses === 0, { taps: help.misses + 1 }), 550)
     } else {
       // the hint: the row's colours read out, one repeat after the other
-      help.miss(idx, round.row.map((b, i) => (i === round.gap ? t.hintGap : beadWord(b))))
+      // (a mirror: its pairs, from the line outwards)
+      const read = mirror ? pairs.map((p) => (p.includes(round.gap) ? t.hintGap : beadWord(round.row[p[0]]))) : round.row.map((b, i) => (i === round.gap ? t.hintGap : beadWord(b)))
+      help.miss(idx, read)
     }
   }
 
@@ -92,7 +118,7 @@ export default function PatternBeads({ locale, t, level, onDone }) {
       <div className="beads-row">
         {round.row.map(([c, s], i) => (
           // after a wrong tap each repeat of the part gets its own band
-          <span key={i} className={`bead-spot ${help.misses ? (Math.floor(i / round.size) % 2 ? 'band-b' : 'band-a') : ''} ${help.litAt === i ? 'lit' : ''}`}>
+          <span key={i} className={`bead-spot ${help.misses && !mirror ? (Math.floor(i / round.size) % 2 ? 'band-b' : 'band-a') : ''} ${isLit(i) ? 'lit' : ''} ${mirror && i === Math.floor(round.line) ? (Number.isInteger(round.line) ? 'mirror-before' : 'mirror-through') : ''}`}>
             {i === round.gap && !placed ? (
               <span className="bead bead-q">?</span>
             ) : (

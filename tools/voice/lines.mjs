@@ -16,7 +16,7 @@ for (const [locale, t] of Object.entries(DICTS)) {
   const words = locale === 'pt-PT' ? PT_WORDS : EN_WORDS
 
   Object.values(t.pillarAudio).forEach(line)
-  ;[t.morePrompt, t.lessPrompt, t.patternPrompt, t.patternGapPrompt, t.oddPrompt, t.firstPrompt, t.firstLetterPrompt].forEach(line)
+  ;[t.morePrompt, t.lessPrompt, t.patternPrompt, t.patternGapPrompt, t.mirrorPrompt, t.oddPrompt, t.firstPrompt, t.firstLetterPrompt].forEach(line)
   ;[t.hintFind, t.hintListen, t.hintGap, ...Object.values(t.a11y.colors).map((x) => x.toLowerCase()), ...Object.values(t.a11y.shapes)].forEach(line)
   ;[t.countDone, t.countAgain, t.dressGood, t.napTime, t.learnFirstSay].forEach(line)
   t.dragonLines.greet.forEach(line)

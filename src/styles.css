@@ -655,6 +655,30 @@ button {
   display: inline-flex;
   padding: 5px 4px;
 }
+/* the mirror's line: before a bead, or through the middle one */
+.bead-spot.mirror-before,
+.bead-spot.mirror-through {
+  position: relative;
+}
+.bead-spot.mirror-before {
+  margin-left: 14px;
+}
+.bead-spot.mirror-before::after,
+.bead-spot.mirror-through::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  bottom: -12px;
+  left: -9px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #fff;
+}
+.bead-spot.mirror-through::after {
+  left: calc(50% - 2px);
+}
 .bead-spot.band-a {
   background: #ffe9b8;
 }

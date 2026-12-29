@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, roundLevel, SET_ROUNDS, getState } from '../lib/store.js'
+import { recordRound, levelFor, addStarOnly, bumpSessionRound, useApp, finishSet, roundLevel, windDownDue, SET_ROUNDS, getState } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
 import { hush, sfx, speak } from '../lib/audio.js'
 import { GAMES } from '../lib/games.js'
@@ -57,7 +57,9 @@ const GAME_COMPONENTS = {
 // The level is shown as stones, never as a number. The dragon companion adds a
 // spoken greet/cheer bubble and (when the local LLM is on) a validated
 // parameter tweak for the next round.
-export default function ActivityShell({ id, onExit }) {
+const NAP_WAIT_MS = 6000 // BEH-10: the end of the set is celebrated before the nap
+
+export default function ActivityShell({ id, onExit, onMidSet }) {
   const app = useApp()
   const t = dict(app.profile.locale)
   const skill = GAMES[id].skill
@@ -88,6 +90,10 @@ export default function ActivityShell({ id, onExit }) {
   const later = useTimeout()
   const { shaking, tapGray } = useGrayTap(t, locale)
   usePlayClock(id)
+  useEffect(() => {
+    onMidSet(true)
+    return () => onMidSet(false)
+  }, [onMidSet])
   useEffect(() => hush, []) // leaving a game stops what it was saying
   // read the level through a ref: a level change after onDone must not re-run
   // the round setup below (repeat greet, lost tweak, second LLM request)
@@ -177,6 +183,9 @@ export default function ActivityShell({ id, onExit }) {
           setFinished({ change })
           setBubble(line)
           speak(line, locale)
+          later(() => {
+            if (windDownDue()) onMidSet(false)
+          }, NAP_WAIT_MS)
         }, pause)
         return
       }
@@ -184,11 +193,15 @@ export default function ActivityShell({ id, onExit }) {
         setRound((r) => r + 1)
       }, pause)
     },
-    [id, skill, locale, later, t],
+    [id, skill, locale, later, t, onMidSet],
   )
 
   function nextSet() {
     sfx.tap()
+    if (windDownDue()) {
+      onMidSet(false)
+      return
+    }
     setRef.current = { played: 0, clean: 0 }
     setSetPlayed(0)
     setFinished(null)

@@ -31,6 +31,7 @@ const pt = {
   firstLetterPrompt: 'Começa por que letra?',
   patternPrompt: 'O que vem a seguir?',
   patternGapPrompt: 'Qual falta aqui?',
+  mirrorPrompt: 'É um espelho. Qual falta aqui?',
   oddPrompt: 'Qual é diferente?',
   // item = itemWords[k]: [singular, plural, gender]
   countSentence: (n, item) => `Dá ${ptCount(n, item[2])} ${n === 1 ? item[0] : item[1]} ao dragão`,
@@ -183,6 +184,7 @@ const en = {
   firstLetterPrompt: 'Which letter does it start with?',
   patternPrompt: 'What comes next?',
   patternGapPrompt: 'Which one is missing?',
+  mirrorPrompt: 'It’s a mirror. Which one is missing?',
   oddPrompt: 'Which one is different?',
   // item = itemWords[k]: [singular, plural]
   countSentence: (n, item) => `Feed the dragon ${EN_NUMBERS[n]} ${n === 1 ? item[0] : item[1]}`,

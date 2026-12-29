@@ -31,7 +31,7 @@ states, wordless screens, nothing over the network), which were the previous aut
 | ID | Rule |
 | --- | --- |
 | MIS-01 | Games can have scores, winners, losers and negative scores. Each game sets its own. |
-| MIS-02 | Games may use written words, menus and cards. The built-in games also speak every prompt, because their players can't read yet, and use pictures generated locally (`tools/pics`) and inline SVG. |
+| MIS-02 | Games may use written words, menus and cards; areas and games show their name under the picture (Zapa, 2026-12-29). The built-in games also speak every prompt, because their players can't read yet, with a voice generated locally and shipped as clips (`tools/voice`), and use pictures generated locally (`tools/pics`) and inline SVG. |
 | MIS-03 | No ads, pop-ups, chat, profiles or feeds. Not a full Nostr client. |
 | MIS-04 | Games run on the device, offline, with no account. The app goes online only for what a parent chose in the parent view: finding and downloading games, publishing ratings, the optional parent login, internet play, and the companion (docs/05, HF-02). |
 | MIS-05 | No grading. No mastery scores, bands or readiness line, for the child or the parent. Progress in the parent view means which games the child plays and for how long (Zapa, 2026-12-29). The parent can also see each game's level, meaning how hard the game is now, not how good the child is. Scores inside a game (MIS-01) are part of that game. |

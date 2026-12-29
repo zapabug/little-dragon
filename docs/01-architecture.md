@@ -18,12 +18,14 @@
 | `src/lib/usePlayClock.js` | Counts the time played per game (BEH-17) |
 | `src/lib/content.js` | Word, item, colour and category pools; random helpers |
 | `src/lib/i18n.js` | pt-PT and en-CA dictionaries (parent UI text and spoken prompts) |
-| `src/lib/audio.js` | WebAudio UI sounds and `speak()` via `speechSynthesis` |
+| `src/lib/audio.js` | WebAudio UI sounds, voice clips and place sounds; `speechSynthesis` as the fallback (BEH-12) |
+| `src/assets/voice.json` | Which line has which clip, and its length; written by `tools/voice` |
+| `public/voice/`, `public/sounds/` | The clips (MP3), loaded when first needed |
 | `src/lib/dragonBrain.js` | Optional on-device LLM companion (docs/05) |
 | `src/lib/benchmark.js` | Draft anonymous benchmark schema (docs/06) |
 | `src/lib/useTimeout.js` | `useTimeout()`: handler timers cleared on unmount (game completion, next round) |
 | `src/screens/` | Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone |
-| `src/games/` | The 7 mini-games (docs/03) |
+| `src/games/` | The mini-games (docs/03); adding and taking away share `AddTake.jsx` |
 | `src/components/` | Dragon mascot, `Icons.jsx` (SVG art, and the generated pictures from `src/assets/pics/` by icon name), Confetti, HoldButton, LevelPath (level stones and set dots, BEH-16) |
 | `src/styles.css` | The single global stylesheet; design tokens in `:root` |
 
@@ -76,3 +78,5 @@ never carry a number; the level stones are hidden from screen readers.
 
 - `COUNT_RANGE` in `dragonBrain.js` must equal `LEVEL_RANGE` in `games/CountFeed.jsx`.
 - `APP_VER` in `benchmark.js` must equal `version` in `package.json`.
+- A spoken line that is new or changed needs its clip: run `tools/voice` again (its README). Without it the device's
+  voice speaks that line.

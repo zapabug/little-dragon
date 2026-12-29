@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Three more games: Number Pods, Duck Duck Duel and Winnie Golf.
+- Parents can find more games in the parent view, add them, update them and remove them. They play offline, in a
+  sandbox without internet.
+- The app now has the internet permission, used only for that.
+
 ## 0.0.1 — 2026-12-29
 
 **In development.** The first test version, to try on real phones.

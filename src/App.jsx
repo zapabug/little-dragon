@@ -4,11 +4,13 @@ import { dict } from './lib/i18n.js'
 import { speak, sfx } from './lib/audio.js'
 import SpokenLine from './components/SpokenLine.jsx'
 import { openUntil } from './lib/learnFirst.js'
+import { isNapplet } from './lib/games.js'
 import { restoreCompanion } from './lib/dragonBrain.js'
 import Onboard from './screens/Onboard.jsx'
 import KidHome from './screens/KidHome.jsx'
 import ActivityPicker from './screens/ActivityPicker.jsx'
 import ActivityShell from './screens/ActivityShell.jsx'
+import NappletShell from './screens/NappletShell.jsx'
 import ParentZone from './screens/ParentZone.jsx'
 import Dragon from './components/Dragon.jsx'
 import HoldButton from './components/HoldButton.jsx'
@@ -56,6 +58,17 @@ export default function App() {
   if (!app.profile) return <Onboard />
 
   if (screen.name === 'parent') return <ParentZone onExit={() => setScreen({ name: 'home' })} />
+
+  // NAP-07: a napplet stays loaded under the nap, so play goes on where it was
+  if (screen.name === 'activity' && isNapplet(app, screen.id)) {
+    const nap = windDownDue()
+    return (
+      <>
+        <NappletShell id={screen.id} paused={nap} onExit={() => setScreen({ name: 'home' })} />
+        {nap ? <NapOverlay t={t} locale={locale} /> : null}
+      </>
+    )
+  }
 
   // BEH-10: at the cap play pauses on every kid screen, but never inside a set.
   // After a parent's extension the same screen opens again, the same game too.

@@ -383,6 +383,17 @@ const ART = {
       </g>,
       s,
     ),
+  golf: (s) =>
+    svg(
+      <g strokeLinecap="round" strokeLinejoin="round">
+        <ellipse cx="32" cy="52" rx="26" ry="8" fill="#7cc26b" />
+        <ellipse cx="36" cy="51" rx="6" ry="2.5" fill="#3e6b36" />
+        <path d="M36 50V9" stroke="#8a5a33" strokeWidth="3" />
+        <path d="M36 9l18 7-18 8z" fill="#e05252" />
+        <circle cx="19" cy="48" r="5.5" fill="#fff" stroke="#d8cfc0" strokeWidth="1.5" />
+      </g>,
+      s,
+    ),
   play: (s) =>
     svg(
       <g>
@@ -425,4 +436,10 @@ export function Icon({ name, size = 64, className, drawn = false }) {
       ) : null}
     </span>
   )
+}
+
+// a game's picture: its icon, or the one a game a parent added came with
+export function GameIcon({ game, size }) {
+  if (game.picture) return <img className="game-pic" src={game.picture} width={size} height={size} alt="" draggable={false} />
+  return <Icon name={game.icon || 'blocks'} size={size} />
 }

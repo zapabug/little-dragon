@@ -1,21 +1,22 @@
 import { getState, setPatch, dayKey } from './store.js'
-import { GAMES, gamesForPillar } from './games.js'
+import { allGames, gameOf } from './games.js'
 
 // Learn first (BEH-18) and the per-game switches (BEH-19). Everything here
 // follows what the parent set in the Parent Zone; `app` is the store's state.
 
 export const isOn = (app, id) => !app.gamesOff.includes(id)
 
-export const visibleGames = (app, pillar) => gamesForPillar(pillar).filter((id) => isOn(app, id))
+export const visibleGames = (app, pillar) =>
+  allGames(app).filter((id) => gameOf(app, id).pillar === pillar && isOn(app, id))
 
 const waits = (app, id) => app.learnFirst.games.includes(id)
 
 // a learning game has a skill, is switched on and is not itself waiting
-const isLearning = (app, id) => !!GAMES[id].skill && isOn(app, id) && !waits(app, id)
+const isLearning = (app, id) => !!gameOf(app, id).skill && isOn(app, id) && !waits(app, id)
 
 // learn first only works with a game that waits and a game that opens it
 export function learnFirstWorks(app) {
-  const ids = Object.keys(GAMES)
+  const ids = allGames(app)
   return ids.some((id) => isOn(app, id) && waits(app, id)) && ids.some((id) => isLearning(app, id))
 }
 
@@ -44,7 +45,7 @@ export function isGray(app, id) {
 export function noteLearning(id, what) {
   const app = getState()
   if (!app.learnFirst.on || what !== app.learnFirst.unlock || !isLearning(app, id)) return false
-  const wereGray = Object.keys(GAMES).some((g) => isOn(app, g) && isGray(app, g))
+  const wereGray = allGames(app).some((g) => isOn(app, g) && isGray(app, g))
   setPatch({ earnedAt: Date.now() })
   return wereGray
 }

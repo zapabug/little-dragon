@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react'
+import { useApp } from '../lib/store.js'
+import { dict } from '../lib/i18n.js'
+import { sfx } from '../lib/audio.js'
+import { gameName } from '../lib/games.js'
+import { loadGameFile } from '../lib/gameFiles.js'
+import { usePlayClock } from '../lib/usePlayClock.js'
+import { Icon } from '../components/Icons.jsx'
+import Dragon from '../components/Dragon.jsx'
+
+// A napplet (docs/08) with the app's back button above it. While `paused` (the
+// nap, NAP-07) the game is hidden but stays loaded.
+export default function NappletShell({ id, paused, onExit }) {
+  const app = useApp()
+  const t = dict(app.profile.locale)
+  const box = useRef(null)
+  const [broken, setBroken] = useState(false)
+  usePlayClock(id, { touches: false, paused: paused || broken })
+
+  useEffect(() => {
+    let end = null
+    let left = false
+    const fail = (error) => {
+      console.warn(error)
+      if (!left) setBroken(true)
+    }
+    Promise.all([loadGameFile(id), import('../lib/nappletHost.js')])
+      .then(([html, { runGame }]) => {
+        if (left) return
+        const onStopped = () => {
+          end?.()
+          end = null
+          setBroken(true)
+        }
+        end = runGame(box.current, id, html, { sound: app.soundOn, onStopped })
+      })
+      .catch(fail)
+    return () => {
+      left = true
+      end?.()
+    }
+    // the sound switch is in the Parent Zone, so it can't change while a game is open
+  }, [id])
+
+  return (
+    <div className="napplet">
+      {paused ? null : (
+        <div className="activity-top">
+          <button className="round-btn" onClick={() => { sfx.tap(); onExit() }} aria-label={t.back}>
+            <Icon name="arrowLeft" size={28} />
+          </button>
+          <span className="card-name">{gameName(t, app, id)}</span>
+        </div>
+      )}
+      {broken ? (
+        <div className="game">
+          <Dragon mood="sleepy" size={150} />
+        </div>
+      ) : null}
+      <div ref={box} className="napplet-frame" hidden={paused || broken} />
+    </div>
+  )
+}

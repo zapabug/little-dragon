@@ -2,19 +2,21 @@ import { useEffect } from 'react'
 import { addPlayTime } from './store.js'
 
 // BEH-17: time counts while the page is visible and the child touched the
-// screen in the last IDLE_MS; saved every SAVE_MS and when the game closes
+// screen in the last IDLE_MS; saved every SAVE_MS and when the game closes.
+// `touches: false` (a napplet, NAP-06): its touches can't be seen, so all the visible time counts.
 const IDLE_MS = 60 * 1000
 const SAVE_MS = 10 * 1000
 
-export function usePlayClock(id) {
+export function usePlayClock(id, { touches = true, paused = false } = {}) {
   useEffect(() => {
+    if (paused) return
     let counted = Date.now() // time up to here is already saved
     let touched = counted // opening the game was a touch
     let hidden = document.hidden
 
     const count = () => {
       const now = Date.now()
-      const until = Math.min(now, touched + IDLE_MS)
+      const until = touches ? Math.min(now, touched + IDLE_MS) : now
       const ms = until - counted
       counted = now
       if (!hidden && ms > 0) addPlayTime(id, ms, until)
@@ -37,5 +39,5 @@ export function usePlayClock(id) {
       document.removeEventListener('visibilitychange', onVisibility)
       count()
     }
-  }, [id])
+  }, [id, touches, paused])
 }

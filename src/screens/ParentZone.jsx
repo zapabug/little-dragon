@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useApp, updateProfile, setPatch, resetAll, levelFor, sessionSpan, weekPlayTime, toggleGame, setLearnFirst, setWindDown } from '../lib/store.js'
+import { useApp, updateProfile, setPatch, resetAll, levelFor, sessionSpan, weekPlayTime, toggleGame, setLearnFirst, setWindDown, worthKeeping, removeGame } from '../lib/store.js'
 import { dict, LOCALES } from '../lib/i18n.js'
-import { GAMES, gameName } from '../lib/games.js'
+import { allGames, gameName, gameOf } from '../lib/games.js'
+import { findUpdates } from '../lib/catalog.js'
 import { isOn, learnFirstWorks } from '../lib/learnFirst.js'
 import { buildSessionEvent } from '../lib/benchmark.js'
 import { detect, enableCompanion, disableCompanion, companionStatus, onCompanionChange } from '../lib/dragonBrain.js'
 import HoldButton from '../components/HoldButton.jsx'
 import Dragon from '../components/Dragon.jsx'
-import { Icon } from '../components/Icons.jsx'
+import { GameIcon, Icon } from '../components/Icons.jsx'
 import LevelPath from '../components/LevelPath.jsx'
+import FindGames, { InstallButton } from './FindGames.jsx'
 
 export default function ParentZone({ onExit }) {
   const app = useApp()
@@ -20,6 +22,9 @@ export default function ParentZone({ onExit }) {
   const [compMsg, setCompMsg] = useState('')
   const [compError, setCompError] = useState(false)
   const [, setBrainTick] = useState(0)
+  const [finding, setFinding] = useState(false)
+  const [updates, setUpdates] = useState({}) // NAP-14: game id -> its newer version
+  const [removing, setRemoving] = useState(null)
 
   useEffect(() => onCompanionChange(() => setBrainTick((x) => x + 1)), [])
 
@@ -32,6 +37,15 @@ export default function ParentZone({ onExit }) {
       alive = false
     }
   }, [])
+
+  // only for a parent who got past the gate (NAP-16)
+  useEffect(() => {
+    let alive = true
+    if (entered) findUpdates().then((found) => alive && setUpdates(found))
+    return () => {
+      alive = false
+    }
+  }, [entered])
 
   if (!entered) {
     return (
@@ -48,16 +62,18 @@ export default function ParentZone({ onExit }) {
     )
   }
 
+  if (finding) return <FindGames onExit={() => setFinding(false)} />
+
   const profile = app.profile
   // PAR-04: time per game, most played first
   const times = period === 'week' ? weekPlayTime(app.playTime) : app.playTime.total
-  const played = Object.keys(GAMES)
+  const played = allGames(app)
     .map((id) => ({ id, ms: times[id] || 0 }))
     .sort((a, b) => b.ms - a.ms)
   const longest = played[0].ms
   const learn = app.learnFirst
 
-  const open = app.openSession && app.openSession.rounds ? [sessionSpan(app.openSession)] : []
+  const open = app.openSession && worthKeeping(app.openSession) ? [sessionSpan(app.openSession)] : []
   const sessions = [...app.sessions, ...open].slice(-7).reverse()
 
   // with the companion on, say what the model is really doing (it may still be
@@ -124,11 +140,11 @@ export default function ParentZone({ onExit }) {
           ]}
         />
         {played.map(({ id, ms }) => {
-          const { skill } = GAMES[id]
+          const { skill } = gameOf(app, id)
           return (
             <div key={id} className="time-row">
               <span className="time-name">
-                {gameName(t, id)}
+                {gameName(t, app, id)}
                 {skill ? (
                   <span className="time-level">
                     <LevelPath level={levelFor(skill)} />
@@ -148,13 +164,41 @@ export default function ParentZone({ onExit }) {
 
       <section className="panel">
         <h3>{t.gamesTitle}</h3>
-        {Object.keys(GAMES).map((id) => (
+        {allGames(app).map((id) => (
           <div key={id} className="field row">
-            <span className="field-label">{gameName(t, id)}</span>
-            <Toggle on={isOn(app, id)} onChange={() => toggleGame(id)} labels={[t.off, t.on]} name={gameName(t, id)} />
+            <span className="field-label">{gameName(t, app, id)}</span>
+            <Toggle on={isOn(app, id)} onChange={() => toggleGame(id)} labels={[t.off, t.on]} name={gameName(t, app, id)} />
           </div>
         ))}
         <p className="muted small">{t.gamesNote}</p>
+      </section>
+
+      <section className="panel">
+        <h3>{t.moreGames}</h3>
+        {Object.entries(app.added).map(([id, game]) => (
+          <article key={id} className="entry">
+            <GameIcon game={game} size={48} />
+            <strong className="entry-text">{game.title}</strong>
+            {updates[id] ? (
+              <InstallButton
+                entry={updates[id]}
+                label={t.updateGame}
+                t={t}
+                onDone={() => setUpdates(({ [id]: done, ...rest }) => rest)}
+              />
+            ) : null}
+            <button
+              className={`wait-btn ${removing === id ? 'active' : ''}`}
+              onClick={() => (removing === id ? removeGame(id).catch(console.warn) : setRemoving(id))}
+            >
+              {removing === id ? t.resetConfirm : t.removeGame}
+            </button>
+          </article>
+        ))}
+        <button className="wait-btn active" onClick={() => setFinding(true)}>
+          {t.findGames}
+        </button>
+        <p className="muted small">{t.moreGamesNote}</p>
       </section>
 
       <section className="panel">
@@ -169,7 +213,7 @@ export default function ParentZone({ onExit }) {
             <div className="field">
               <span className="field-label">{t.waitingGames}</span>
               <div className="wait-list">
-                {Object.keys(GAMES)
+                {allGames(app)
                   .filter((id) => isOn(app, id))
                   .map((id) => {
                     const waiting = learn.games.includes(id)
@@ -182,7 +226,7 @@ export default function ParentZone({ onExit }) {
                           setLearnFirst({ games: waiting ? learn.games.filter((g) => g !== id) : [...learn.games, id] })
                         }
                       >
-                        {gameName(t, id)}
+                        {gameName(t, app, id)}
                       </button>
                     )
                   })}
@@ -227,7 +271,7 @@ export default function ParentZone({ onExit }) {
                     {mins} {t.minutes}
                   </span>
                   <span>
-                    {s.rounds} {t.roundsLabel(s.rounds)}
+                    {s.rounds ? `${s.rounds} ${t.roundsLabel(s.rounds)}` : null}
                   </span>
                 </div>
               )

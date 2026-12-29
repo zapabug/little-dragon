@@ -11,6 +11,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@kehto/shell": "^0.40.0",
+    "@napplet/core": "^0.46.0",
+    "@napplet/nap": "^0.45.1",
+    "nostr-tools": "^2.27.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

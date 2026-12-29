@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { removeAllGameFiles, removeGameFile } from './gameFiles.js'
 
 const KEY = 'little-dragon-v1'
 
@@ -20,8 +21,9 @@ const DEFAULTS = {
   companion: { enabled: false, provider: 'auto' }, // local-LLM dragon persona — OFF by default; provider is
   // not read yet, kept for the planned local-LLM challenges feat (feat-skill-check.md)
   playTime: { total: {}, days: {} }, // BEH-17: total { game -> ms }, days { YYYY-MM-DD -> { game -> ms } }
+  added: {},          // NAP-10: games a parent added, id -> { d, title, description, author, hash, createdAt, picture }
   gamesOff: [],       // PAR-11: games the parent switched off
-  learnFirst: { on: false, games: ['dress-dragon'], unlock: 'set', openFor: 'day' }, // BEH-18, PAR-10
+  learnFirst: { on: false, games: ['dress-dragon', 'duck-duel', 'winniegolf'], unlock: 'set', openFor: 'day' }, // BEH-18, PAR-10
   earnedAt: null,     // when a learning game last opened the waiting games
   windDownOn: true,   // PAR-12: the sleepy dragon
 }
@@ -91,9 +93,13 @@ export function bumpSessionRound() {
 
 export function closeSession() {
   if (!state.openSession) return
-  const { rounds } = state.openSession
-  const sessions = rounds ? [...state.sessions.slice(-29), sessionSpan(state.openSession)] : state.sessions
+  const sessions = worthKeeping(state.openSession) ? [...state.sessions.slice(-29), sessionSpan(state.openSession)] : state.sessions
   setPatch({ sessions, openSession: null })
+}
+
+// BEH-09: a round was played, or at least a minute of any game
+export function worthKeeping({ start, rounds, lastAt }) {
+  return rounds > 0 || (lastAt != null && lastAt - start >= MIN)
 }
 
 // a session as the history keeps it: it ends at the last moment of play
@@ -139,6 +145,38 @@ export function setLearnFirst(patch) {
 export function toggleGame(id) {
   const off = state.gamesOff
   setPatch({ gamesOff: off.includes(id) ? off.filter((g) => g !== id) : [...off, id] })
+}
+
+// --- games a parent added (docs/08) ---
+
+// a new version replaces the entry; a new game starts as one that waits (NAP-06)
+export function addGame(id, game) {
+  const { added, learnFirst } = state
+  setPatch({
+    added: { ...added, [id]: game },
+    learnFirst: added[id] ? learnFirst : { ...learnFirst, games: [...learnFirst.games, id] },
+  })
+}
+
+export function removeGame(id) {
+  const { [id]: gone, ...added } = state.added
+  const without = (ids) => ids.filter((g) => g !== id)
+  setPatch({
+    added,
+    gamesOff: without(state.gamesOff),
+    learnFirst: { ...state.learnFirst, games: without(state.learnFirst.games) },
+  })
+  forgetSaves(`napplet-state:${id}:`)
+  return removeGameFile(id)
+}
+
+// napplets' own saves, kept by the host next to the app's state
+function forgetSaves(prefix) {
+  try {
+    Object.keys(localStorage).filter((key) => key.startsWith(prefix)).forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* storage unavailable: nothing was saved */
+  }
 }
 
 // --- time played per game (BEH-17) ---
@@ -242,6 +280,8 @@ export function resetAll() {
   } catch {
     /* ignore */
   }
+  forgetSaves('napplet')
+  removeAllGameFiles().catch(() => {})
   state = { ...DEFAULTS }
   commit()
 }

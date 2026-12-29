@@ -200,6 +200,15 @@ button {
   background: linear-gradient(160deg, #ffe4a1, #ffd97d);
 }
 
+.pillar-card.coral {
+  background: linear-gradient(160deg, #ffc2b0, #f79a85);
+}
+/* the last of an odd number of areas takes the whole row */
+.pillar-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  aspect-ratio: 2.7;
+}
+
 /* areas and games show their name (MIS-02) */
 .pillar-card,
 .tile-btn {
@@ -1298,4 +1307,57 @@ button {
     width: 60px;
     height: 60px;
   }
+}
+
+/* ---------- napplets (docs/08) ---------- */
+.napplet {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.napplet .activity-top {
+  gap: 14px;
+  padding: 8px clamp(10px, 2.5vw, 22px);
+}
+.napplet-frame {
+  flex: 1;
+  min-height: 0;
+}
+.napplet-frame[hidden] {
+  display: none;
+}
+.napplet-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.game-pic {
+  border-radius: 20%;
+  object-fit: cover;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #f1e7d7;
+}
+.entry > :not(.entry-text) {
+  flex-shrink: 0;
+  max-width: 34%;
+}
+.entry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.entry-text > span:first-of-type {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }

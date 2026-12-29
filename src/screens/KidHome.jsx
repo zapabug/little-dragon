@@ -6,9 +6,9 @@ import HoldButton from '../components/HoldButton.jsx'
 import Dragon from '../components/Dragon.jsx'
 import { Icon } from '../components/Icons.jsx'
 
-const PILLAR_STYLE = { reading: 'green', math: 'blue', thinking: 'purple', creative: 'yellow' }
-const PILLAR_ICON = { reading: 'book', math: 'blocks', thinking: 'puzzle', creative: 'kite' }
-const PILLARS = ['reading', 'math', 'thinking', 'creative']
+const PILLAR_STYLE = { reading: 'green', math: 'blue', thinking: 'purple', creative: 'yellow', play: 'coral' }
+const PILLAR_ICON = { reading: 'book', math: 'blocks', thinking: 'puzzle', creative: 'kite', play: 'ball' }
+const PILLARS = ['reading', 'math', 'thinking', 'creative', 'play']
 
 export default function KidHome({ onParent, onPillar }) {
   const app = useApp()

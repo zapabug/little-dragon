@@ -8,7 +8,8 @@ Skills) plus an unscored creative game. Fun learning games with no ads and
 nothing in the way. The **Parent Zone** keeps
 its data on the device.
 
-Built with **Vite + React**. No other runtime dependencies. The production
+Built with **Vite + React**; games from other authors run in a sandbox with
+[`@kehto/shell`](https://github.com/kehto/web). The production
 build is a static bundle you can deploy anywhere.
 
 ---
@@ -43,7 +44,8 @@ The app is a pure static frontend — pick any static host:
 
 ## Android app
 
-`android/` is a small shell around the same web app, with every file inside it and no permissions. Releases:
+`android/` is a small shell around the same web app, with every file inside it. It has the internet permission only so a
+parent can find and download games. Releases:
 `RELEASING.md`.
 
 ## Voices and pictures
@@ -65,6 +67,8 @@ The voices were made with [kokoro_tts_eu_pt](https://huggingface.co/logus2k/koko
 | Thinking | Bead patterns (which bead is missing?) | `think.pattern` |
 | Thinking | Odd one out (categories) | `think.odd` |
 | Creative | Dress the dragon for the place you hear | *unscored, by design* |
+| Thinking | Number Pods (push numbers together) | *own rules* |
+| Games | Duck Duck Duel, Winnie Golf, and what a parent adds | *own rules* |
 
 ### How the built-in games work
 
@@ -86,7 +90,8 @@ The voices were made with [kokoro_tts_eu_pt](https://huggingface.co/logus2k/koko
   until the child has played a learning game.
 - Session history, language + age settings, optional local nickname.
 - All data in `localStorage` under the key `little-dragon-v1`. No accounts, no
-  analytics, no network calls at runtime.
+  analytics. The app goes online only here, to find, download and update games
+  (`docs/08-more-games.md`).
 
 ### Anonymous benchmarking (drafted, not yet live)
 
@@ -141,10 +146,14 @@ src/
     learnFirst.js     which games are shown and which are gray
     usePlayClock.js   time played per game
     games.js          game registry (pillar -> skill)
+    nappletHost.js    runs a game from another author in its sandbox
+    catalog.js        public game listings, downloads, updates
+    gameFiles.js      the HTML of those games
     benchmark.js      anonymous benchmark draft schema + consent gate
     dragonBrain.js    optional on-device LLM persona + challenge director
   components/         Dragon mascot, SVG icon set, confetti, hold-button
-  screens/            Onboard, KidHome, ActivityPicker, ActivityShell, ParentZone
+  screens/            Onboard, KidHome, ActivityPicker, ActivityShell, NappletShell,
+                      ParentZone, FindGames
   games/              the mini-games
 ```
 

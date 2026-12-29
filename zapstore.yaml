@@ -17,7 +17,11 @@ description: |
   For parents: see which games are played most, switch games off, or keep the fun ones closed until
   a learning game is done. No grades.
 
-  No ads, no account, no tracking. The app has no permissions at all, not even the internet.
+  More games: Number Pods, Duck Duck Duel and Winnie Golf are built in, and a parent can find and add others.
+  Added games come from many authors and nobody reviews them, so try one before your child does.
+
+  No ads, no account, no tracking. Everything plays offline. The app goes online only in the parent view,
+  to find, download and update games.
 repository: https://github.com/zapabug/little-dragon
 license: GPL-3.0-only
 tags:

@@ -1,9 +1,9 @@
 import { useApp } from '../lib/store.js'
 import { dict } from '../lib/i18n.js'
-import { GAMES, gameName } from '../lib/games.js'
+import { gameName, gameOf } from '../lib/games.js'
 import { isGray, visibleGames } from '../lib/learnFirst.js'
 import { useGrayTap } from '../lib/useGrayTap.js'
-import { Icon } from '../components/Icons.jsx'
+import { GameIcon, Icon } from '../components/Icons.jsx'
 
 export default function ActivityPicker({ pillar, onExit, onOpen }) {
   const app = useApp()
@@ -26,10 +26,10 @@ export default function ActivityPicker({ pillar, onExit, onOpen }) {
               className={`tile-btn ${gray ? 'gray' : ''} ${shaking === id ? 'shake' : ''}`}
               onClick={() => (gray ? tapGray(id) : onOpen(id))}
               aria-disabled={gray}
-              aria-label={gameName(t, id)}
+              aria-label={gameName(t, app, id)}
             >
-              <Icon name={GAMES[id].icon} size={84} />
-              <span className="card-name">{gameName(t, id)}</span>
+              <GameIcon game={gameOf(app, id)} size={84} />
+              <span className="card-name">{gameName(t, app, id)}</span>
             </button>
           )
         })}

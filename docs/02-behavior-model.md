@@ -7,7 +7,7 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 | ID | Rule |
 | --- | --- |
 | BEH-01 | A round succeeds (`ok`) only when the child got it right with no wrong tap. A wrong tap plays `tryAgain` and the round goes on; the child can always finish. |
-| BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }`, counts the round toward its set (BEH-16), adds 1 star and bumps the session round count. The creative game records no attempt and has no level: it adds 1 star and bumps the session round count (its rounds count as play time in the session history). |
+| BEH-02 | On `onDone`, a scored game records one attempt `{ skill, ok, ms, level, taps }` (kept on the device and shown to no one; only the draft in docs/06 would use it), counts the round toward its set (BEH-16), adds 1 star and bumps the session round count. The creative game records no attempt and has no level: it adds 1 star and bumps the session round count (its rounds count as play time in the session history). |
 | BEH-03 | After success the next round starts 1100 ms later, or 2000 ms later when the companion has a cheer to speak. After the last round of a set, the set ends instead (BEH-16). |
 
 ## Adaptive difficulty
@@ -18,22 +18,22 @@ All numbers below are INHERITED from v0.1.0 (see docs/00).
 | BEH-16 | A game is played in sets of 5 rounds. After the 5th round the set ends: the dragon celebrates and says "Conseguiste! Muito bem!" / "You did it! Well done!" (`setDone`) (plus "Novo desafio!" / "A new challenge!" after a level up), and a path of four stones shows the skill's level, lit up to the current one. The child taps ▶ for another set (at the new level) or ← to leave. While playing, small stones at the top show the level and the round dots of the set. The creative game also ends after 5 rounds, without stones. A set cut short (← or the wind-down overlay) is kept for that game until the session ends: coming back to the game, also after "A little longer", carries on with the rounds already played (a new round is drawn; the one cut short is not replayed). |
 | BEH-05 | Starting level by age band: 3 → 1, 4 → 2, 5 → 3. A missing age band counts as 4. |
 
-## Mastery and readiness (DROPPED)
+## Time played and learn first
 
-Dropped by Zapa, 2026-12-29 (MIS-05). Still in the code until the change is built; levels (BEH-04) stay, as difficulty.
+BEH-06, -07 and -08 (mastery, bands, readiness) were dropped by Zapa, 2026-12-29 (MIS-05).
 
 | ID | Rule |
 | --- | --- |
-| BEH-06 | Mastery of a skill is its success rate over its last 8 attempts; never played = no value. |
-| BEH-07 | Bands: ≥ 0.8 Secure, ≥ 0.5 Growing, otherwise Building. |
-| BEH-08 | The overall readiness line is the mean mastery of the played skills. It appears only once there are at least 3 attempts in total. |
+| BEH-17 | Time played is counted per game while the game is open, the app is visible and the child has touched the screen in the last 60 seconds. It is saved every 10 seconds, and when the game closes or the app is hidden. Kept: an all-time total per game, and the time per day for the last 7 days. |
+| BEH-18 | Learn first (off by default, PAR-10). The games the parent chose are grayed out until the child has played a learning game: a game with a skill that is switched on and not itself one of the waiting games. One finished round or one finished set opens them, as the parent chose. They stay open for the rest of the day (local midnight) or for the chosen minutes, and playing a learning game again starts that time again. Tapping a gray game or a gray area shakes it, and the dragon's voice says "Primeiro, joga um jogo de aprender!" / "First, play a learning game!". An area on the home screen is gray when all its games are. When the games open, the end-of-set line adds "Os outros jogos já abriram!" / "The other games are open now!". A game being played when the time runs out is not closed: the child finishes the set, and then ▶ is gray. Switching learn first on always starts closed. |
+| BEH-19 | A game the parent switched off is not shown (PAR-11). An area with no games left is not shown on the home screen. |
 
 ## Sessions and wind-down
 
 | ID | Rule |
 | --- | --- |
 | BEH-09 | A session opens when the app starts with a profile. A session left open for more than 3 hours is dropped, checked when the app starts and when it comes back to the foreground; a new one opens. |
-| BEH-10 | At 15 minutes of open session the sleepy-dragon overlay covers every kid screen (home, picker, game) at that moment; an open game or picker closes under it. The Parent Zone is not covered. "Sleep" closes the session. Holding "A little longer" ("Mais um bocadinho") for 1.8 s gives 5 more minutes from the moment of the hold, in the same session (its start and rounds are kept), and play returns to the screen it left. "Sleep" then reloads the app, which opens a new session at once; a longer pause is parked for later (OPEN-03). |
+| BEH-10 | While the parent has it switched on (PAR-12): at 15 minutes of open session the sleepy-dragon overlay covers every kid screen (home, picker, game) at that moment; an open game or picker closes under it. The Parent Zone is not covered. "Sleep" closes the session. Holding "A little longer" ("Mais um bocadinho") for 1.8 s gives 5 more minutes from the moment of the hold, in the same session (its start and rounds are kept), and play returns to the screen it left. "Sleep" then reloads the app, which opens a new session at once; a longer pause is parked for later (OPEN-03). |
 | BEH-11 | Kept history: the last 30 finished sessions and the last 500 attempts. |
 
 ## Voice and sound

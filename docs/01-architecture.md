@@ -13,7 +13,9 @@
 | `src/App.jsx` | Screen switching and the wind-down overlay |
 | `src/lib/store.js` | State, persistence, sessions, adaptive levels |
 | `src/lib/games.js` | Game registry: id → pillar, skill, picker icon |
-| `src/lib/skills.js` | Skill map, mastery, bands |
+| `src/lib/skills.js` | Skill map |
+| `src/lib/learnFirst.js` | Which games are shown and which are gray (BEH-18, BEH-19) |
+| `src/lib/usePlayClock.js` | Counts the time played per game (BEH-17) |
 | `src/lib/content.js` | Word, item, colour and category pools; random helpers |
 | `src/lib/i18n.js` | pt-PT and en-CA dictionaries (parent UI text and spoken prompts) |
 | `src/lib/audio.js` | WebAudio UI sounds and `speak()` via `speechSynthesis` |
@@ -38,10 +40,12 @@ When storage fails, the app keeps running in memory.
 
 State shape: `profile { locale, ageBand, nickname, createdAt }`, `attempts[] { ts, skill, ok, ms, level, taps }`,
 `levels { skill → 1..4 }`, `stars`, `sessions[] { start, end, rounds }`, `openSession { start, rounds, capAt }`,
-`shareAnonymous`, `soundOn`, `companion { enabled, provider }`.
+`shareAnonymous`, `soundOn`, `companion { enabled, provider }`, `playTime { total { game → ms }, days { YYYY-MM-DD → { game → ms } } }`,
+`gamesOff[]`, `learnFirst { on, games[], unlock: "set" | "round", openFor: "day" | minutes }`, `earnedAt` (when a learning
+game last opened the waiting games), `windDownOn`.
 
 On load, saved state is shallow-merged over the defaults. A new top-level key picks up its default; a new
-field inside `profile` or `companion` does not.
+field inside `profile`, `companion`, `learnFirst` or `playTime` does not.
 
 ## The round loop and the game contract
 

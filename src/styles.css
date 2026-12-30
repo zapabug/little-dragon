@@ -1385,3 +1385,11 @@ button {
   -webkit-line-clamp: 4;
   overflow: hidden;
 }
+.entry-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dashboard[hidden] {
+  display: none;
+}

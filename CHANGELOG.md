@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Parents can add any listed game, also one that asks for online play or Nostr. The list says what won't work.
+- A "Try" button in the parent view, to test a game before your child sees it.
+
 ## 0.0.3 — 2026-12-29
 
 **In development.**

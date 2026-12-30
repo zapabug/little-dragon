@@ -19,7 +19,7 @@ const MAX_GAME = 20 * 1024 * 1024
 const MAX_ICON = 5 * 1024 * 1024
 const ICON_PX = 128
 const HASH = /^[0-9a-f]{64}$/
-const GIVEN = ['shell', 'storage'] // NAP-12: what nappletHost.js gives a game
+const GIVEN = ['shell', 'storage'] // what nappletHost.js gives a game
 const GAME_LABELS = /game|puzzle|arcade|play|kids|racing|little-dragon/i
 
 // asks one relay; every signed listing goes to `found`. Resolves to whether the relay answered.
@@ -104,7 +104,7 @@ export async function findGames() {
   const isGame = (entry) => entry.labels.some((label) => GAME_LABELS.test(label))
   return entries
     .filter((entry) => !builtIn.includes(entry.d))
-    .sort((a, b) => isGame(b) - isGame(a) || b.createdAt - a.createdAt)
+    .sort((a, b) => isGame(b) - isGame(a) || !b.needs.length - !a.needs.length || b.createdAt - a.createdAt)
 }
 
 // NAP-14: { game id -> newer listing } for the added games
@@ -121,6 +121,19 @@ export async function findUpdates() {
     return have && entry.createdAt > have.createdAt && entry.hash !== have.hash
   })
   return Object.fromEntries(newer.map((entry) => [entry.id, entry]))
+}
+
+// NAP-12: what won't work here, as keys of t.missing
+const PARTS = {
+  online: ['cvm', 'webrtc', 'mesh'],
+  nostr: ['identity', 'relay', 'outbox', 'common', 'lists', 'dm', 'count', 'upload'],
+  files: ['resource'],
+}
+
+export function missingParts({ needs }) {
+  const known = Object.keys(PARTS).filter((part) => PARTS[part].some((domain) => needs.includes(domain)))
+  const other = needs.some((domain) => !Object.values(PARTS).flat().includes(domain))
+  return other ? [...known, 'other'] : known
 }
 
 // NAP-11: every word must be somewhere in the entry

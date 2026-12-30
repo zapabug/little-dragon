@@ -9,8 +9,8 @@ import { Icon } from '../components/Icons.jsx'
 import Dragon from '../components/Dragon.jsx'
 
 // A napplet (docs/08) with the app's back button above it. While `paused` (the
-// nap, NAP-07) the game is hidden but stays loaded.
-export default function NappletShell({ id, paused, onExit }) {
+// nap, NAP-07) the game is hidden but stays loaded. `trial`: a parent tries it (NAP-19).
+export default function NappletShell({ id, paused = false, trial = false, onExit }) {
   const app = useApp()
   const t = dict(app.profile.locale)
   const box = useRef(null)
@@ -20,7 +20,7 @@ export default function NappletShell({ id, paused, onExit }) {
     sfx.tap()
     setFullScreen(id, on)
   }
-  usePlayClock(id, { touches: false, paused: paused || broken })
+  usePlayClock(id, { touches: false, paused: paused || broken || trial })
 
   useEffect(() => {
     let end = null

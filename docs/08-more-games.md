@@ -25,7 +25,7 @@ with the app, and a parent can find and add others from the public listings. Agr
 | --- | --- |
 | NAP-10 | "Find more games" is in the Parent Zone only. It reads all napplet listings (kind 35129) from several relays and shows picture, title, description and author key. Entries labelled as games come first, then the ones that ask for nothing more than the app gives, then the newest. |
 | NAP-11 | Searching happens on the device, in the title, description and labels: what a parent types is not sent anywhere. |
-| NAP-12 | Only entries with a valid signature are shown. One that asks for more than storage can be added too, with a line saying which part won't work here: online play, Nostr, extra downloads or something else. Many such games still play without it (Zapa, 2026-12-30; of 10 tried, 5 did). The app never gives them the rest. |
+| NAP-12 | Only entries with a valid signature are shown. One that asks for more than storage can be added too, with a line saying which part won't work here: online play, Nostr, extra downloads or something else. Many such games still play without it (Zapa, 2026-12-30; of 9 tried, 4 did and 1 opened). The app never gives them the rest. |
 | NAP-13 | Adding downloads the HTML from the entry's file servers. It is kept only if its SHA-256 is the one the author signed, and it is at most 20 MB. Pictures are checked the same way. |
 | NAP-14 | When a parent opens the Parent Zone and there are added games, the app looks for newer versions by the same author. A new version waits for the parent's OK; until then the old one plays. |
 | NAP-15 | A parent can remove an added game: its file and its saves go. |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Building words: the first tap on a syllable only says it; tapping it again puts it in the word. Listening is no
+  longer a mistake.
 - Parents can add any listed game, also one that asks for online play or Nostr. The list says what won't work.
 - A "Try" button in the parent view, to test a game before your child sees it.
 

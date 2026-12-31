@@ -7,6 +7,9 @@ import { Icon } from '../components/Icons.jsx'
 
 // GAM-02: hovering says the same piece at most once every HOVER_GAP_MS
 const HOVER_GAP_MS = 4000
+// GAM-02: after listening for this long, the voice says how to put a piece in
+const HOW_AFTER_MS = 2500
+let knowsHow = false // the child has put a piece in since the app opened
 // GAM-02 sound-out: SOUND_GAP_MS between the pieces; the round ends at the
 // latest SOUND_PART_MAX_MS per part later if the engine never reports the end
 const SOUND_GAP_MS = 250
@@ -29,6 +32,7 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
   const help = useHelp(locale)
   const [stuck, setStuck] = useState(0) // misses at the piece being looked for
   const [done, setDone] = useState(false)
+  const [picked, setPicked] = useState(null) // the chip being listened to; the next tap on it puts it in
   const [spokenChip, setSpokenChip] = useState(null) // which chip is being said (banana has two "na")
   const later = useTimeout()
   const lastHover = useRef({}) // chip index -> when hover last spoke it
@@ -54,10 +58,19 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
     speak(s, locale, { clip })
   }
 
-  // GAM-02: a child who cannot read yet hears every piece, on a tap (right or
-  // wrong) and on mouse or pen hover
+  const byTap = useRef(false) // a mouse that only moves over a piece needs no telling
+  useEffect(() => {
+    if (picked === null || knowsHow || !byTap.current) return
+    const id = setTimeout(() => speak(t.tapAgain, locale), HOW_AFTER_MS)
+    return () => clearTimeout(id)
+  }, [picked, t, locale])
+
+  // GAM-02: a child who cannot read yet can hear every piece without answering:
+  // with a first tap, or on mouse or pen hover
   function hoverChip(e, idx) {
-    if (done || e.pointerType === 'touch') return
+    if (done || help.locked || placed.includes(idx) || e.pointerType === 'touch') return
+    byTap.current = false
+    setPicked(idx)
     const now = Date.now()
     if (now - (lastHover.current[idx] || 0) < HOVER_GAP_MS) return
     lastHover.current[idx] = now
@@ -65,8 +78,17 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
   }
 
   function tapChip(idx) {
-    const chip = round.chips[idx].s
     if (done || help.locked || placed.includes(idx)) return
+    if (picked === idx) return putIn(idx)
+    byTap.current = true
+    setPicked(idx)
+    sayChip(idx)
+  }
+
+  function putIn(idx) {
+    const chip = round.chips[idx].s
+    knowsHow = true
+    setPicked(null)
     if (chip === round.seq[placed.length]) {
       sayChip(idx)
       setStuck(0)
@@ -114,7 +136,11 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
             key={i}
             className={`slot ${help.litAt === 3 && i === placed.length ? 'speaking' : ''} ${i < placed.length ? 'filled' : ''} ${i < placed.length && ((spoken === piece && placed[i] === spokenChip) || (spoken === soundId && spokenAt === i)) ? 'speaking' : ''}`}
           >
-            {i < placed.length ? piece : ''}
+            {i < placed.length ? piece : i === placed.length && picked !== null ? (
+              <button className="ghost" onClick={() => putIn(picked)} tabIndex={-1} aria-hidden="true">
+                {round.chips[picked].s}
+              </button>
+            ) : null}
           </span>
         ))}
       </div>
@@ -122,7 +148,7 @@ export default function WordBuilder({ locale, t, level, override, onDone }) {
         {round.chips.map(({ s: chip }, i) => (
           <button
             key={i}
-            className={`chip ${placed.includes(i) ? 'used' : ''} ${help.shaking === i ? 'shake' : ''} ${stuck >= 2 && !help.locked && !placed.includes(i) && chip === round.seq[placed.length] ? 'show' : ''} ${help.litAt === 0 && help.last === i ? 'speaking' : ''} ${spoken === chip && spokenChip === i ? 'speaking' : ''}`}
+            className={`chip ${placed.includes(i) ? 'used' : ''} ${help.shaking === i ? 'shake' : ''} ${picked === i ? 'picked' : ''} ${stuck >= 2 && !help.locked && !placed.includes(i) && chip === round.seq[placed.length] ? 'show' : ''} ${help.litAt === 0 && help.last === i ? 'speaking' : ''} ${spoken === chip && spokenChip === i ? 'speaking' : ''}`}
             onClick={() => tapChip(i)}
             onPointerEnter={(e) => hoverChip(e, i)}
             disabled={placed.includes(i) || done}

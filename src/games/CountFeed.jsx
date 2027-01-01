@@ -40,7 +40,8 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   }, [ask])
 
   function feed(i) {
-    if (done || help.locked || plate.includes(i)) return
+    if (done || plate.includes(i)) return
+    help.stop() // moving treats is putting it right, not guessing (BEH-21)
     const next = [...plate, i]
     setPlate(next)
     setTaps((x) => x + 1)
@@ -48,7 +49,8 @@ export default function CountFeed({ locale, t, level, override, onDone }) {
   }
 
   function takeBack(i) {
-    if (done || help.locked) return
+    if (done) return
+    help.stop()
     const next = plate.filter((x) => x !== i)
     setPlate(next)
     setTaps((x) => x + 1)

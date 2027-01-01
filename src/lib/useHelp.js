@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { sfx, speakSequence, useSpokenAt, useSpokenText } from './audio.js'
+import { hush, sfx, speakSequence, useSpokenAt, useSpokenText } from './audio.js'
 import { useTimeout } from './useTimeout.js'
 
 const HINT = 'hint'
@@ -16,6 +16,7 @@ export function useHelp(locale) {
   const [last, setLast] = useState(null) // the last wrong choice
   const later = useTimeout()
   const alive = useRef(true)
+  const hint = useRef(0) // the number of the hint being given; a stopped one no longer counts
   const text = useSpokenText()
   const at = useSpokenAt()
   useEffect(() => {
@@ -34,17 +35,25 @@ export function useHelp(locale) {
     later(() => setShaking(null), 400)
     setLocked(true)
     const from = Date.now()
-    let open = false
+    const mine = ++hint.current
     const unlock = () => {
-      if (open || !alive.current) return
-      open = true
+      if (mine !== hint.current || !alive.current) return
       setLocked(false)
     }
     later(() => {
+      if (mine !== hint.current) return
       speakSequence(parts, locale, { id: HINT, onEnd: () => alive.current && later(unlock, Math.max(0, from + MIN_LOCK_MS - Date.now())) })
     }, 450)
     later(unlock, MAX_LOCK_MS)
   }
 
-  return { misses, locked, shaking, last, miss, show: misses >= 2 && !locked, litAt: text === HINT ? at : -1 }
+  // the child is already putting it right: no need to wait for the hint's end
+  function stop() {
+    if (!locked) return
+    hint.current++
+    hush()
+    setLocked(false)
+  }
+
+  return { misses, locked, shaking, last, miss, stop, show: misses >= 2 && !locked, litAt: text === HINT ? at : -1 }
 }

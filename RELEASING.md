@@ -12,6 +12,8 @@ The first publish of a new key needs the one-time zsp patch described in Strider
 
 The debug build installs next to the real one, as `world.atlantislabs.littledragon.test`.
 
+Published 0.0.4 (code 4) on 2027-01-01: release event `045f47f7…`.
+
 Published 0.0.3 (code 3) on 2026-12-29: release event `2a6d7c37…`.
 
 Published 0.0.2 (code 2) on 2026-12-29: release event `c9d6ea22…`.

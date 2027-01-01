@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.4 — 2027-01-01
+
+**In development.**
 
 - Counting: after a wrong count, treats can be taken back or added straight away.
 - Building words: the first tap on a syllable only says it; tapping it again puts it in the word. Listening is no
